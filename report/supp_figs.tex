@@ -18,12 +18,106 @@
 \FloatBarrier
 
 \begin{figure}
-\safeincludegraphics[width=\linewidth]{figures/latency_tiling_controls.pdf}
-\caption{\textbf{Sparse versus dense latency tiling, response latency versus anatomical hierarchy, and stimulus locking.} Groups and data as in Fig.~\ref{fig:latency_tiling} (dense tiling, Rastermap clusters 21--28, 4,251 neurons; sparse tiling, clusters 0--7, 44--54 and 61--69, 13,275 neurons).
-\textbf{a--c} Noise alone turns dense tiling into sparse-tiling statistics. Dense tiling cells with added noise, scaled per neuron so that their reliability distribution matches that of the sparse-tiling neurons (noise scaled by $1/\sqrt{\text{trials}}$ per trial type; Methods), sorted by their own Rastermap fit on odd trials; \textbf{a} odd, \textbf{b} even trials, six stimulus-aligned types. \textbf{c} Median odd/even reliability, fraction of reliable cells ($r\geq0.3$), cross-validated time--time correlation at lag 0 (odd vs even bins) and peak-latency replication on held-out trial types ($\rho$), for sparse tiling, noisy dense tiling and dense tiling. Error bars, 95\% bootstrap intervals over neurons (1,000 resamples).
-\textbf{d} Is sparse tiling's timing less reproducible only because its neurons fire little? Latency replication: Spearman $\rho$ between each neuron's peak latency on the two concordant stimulus-aligned types (odd trials) and on the four other stimulus-aligned types (even trials). Each tiling group is compared with other neurons resampled to have the same firing-rate distribution. At matched rates, sparse tiling replicates less than other neurons (0.18 versus 0.30; 11,570 neurons), whereas dense tiling replicates more (0.75 versus 0.42; 3,949 neurons). Bars, median over 1,000 bootstrap draws; error bars, 95\% interval; $p=0.001$ for both differences (fraction of draws in which the difference reversed).
-\textbf{e, f} Response latency does not correlate with the anatomical hierarchy score. Median peak latency per anatomical region against its hierarchy score from tract tracing \cite{harris2019hierarchical}; one dot per anatomical region of cortex (circles) or thalamus (squares) with at least 10 reliable neurons ($r\geq0.3$). Latencies are cross-validated: neurons selected on odd trials, latency read on even trials. \textbf{e} After stimulus onset (55 anatomical regions; Spearman $\rho=-0.25$, permutation $p=0.07$). \textbf{f} In the 150\,ms before movement onset (53 anatomical regions; $\rho=-0.16$, $p=0.24$). Regional latencies are nonetheless reproducible across trial halves (odd versus even trials; $\rho=0.73$ in \textbf{e}, 0.84 in \textbf{f}). \textbf{g} Latency tiling is locked to the stimulus, not to movement. Trials were split into fast and slow reaction times (median 121 and 185\,ms). If responses follow the stimulus, a neuron's fast- and slow-trial responses coincide when aligned to stimulus onset; if they follow movement, they coincide when aligned to movement onset. Bars: correlation between each reliable neuron's fast- and slow-trial responses ($r\geq0.3$; mean over neurons), aligned to stimulus onset (solid; 0--150\,ms after) or to movement onset (hatched; 150\,ms before). Dense tiling 0.52 versus 0.18 (3,265 neurons); sparse tiling 0.16 versus 0.08 (3,082 neurons). Error bars, 95\% bootstrap intervals over neurons; stimulus alignment exceeds movement alignment in all 1,000 resamples for both groups.}
-\label{fig:latency_tiling_controls}
+\begin{fullwidth}
+\includegraphics[width=0.85\linewidth]{figures/structure_tree.pdf}
+\caption{\textbf{Anatomical hierarchy for all used regions.}
+For each of the used regions, at the level of the anatomical regions used here (Methods), the parent structures are shown with full names and acronyms, up to "Cosmos" hierarchical level. Find the full anatomical hierarchy tree at \href{https://atlas.brain-map.org/atlas}{the Allen adult mouse brain atlas}.
+\label{fig:recorded_regions_tree}
+}
+\end{fullwidth}
+\end{figure}
+
+\FloatBarrier
+
+\begin{figure}
+\begin{fullwidth}
+\safeincludegraphics[width=\linewidth]{figures/specialization_metric_comparison.pdf}
+\caption{\textbf{Specialization metrics compared across cluster numbers and anatomical hierarchy.}
+\textbf{a} The correlation between the k-means and decoding-based specialization scores (Fig.~\ref{fig:anatomy_function}j) is stable under variation of the number of k-means clusters above about 15, and is also significant when using Rastermap clusters (green, red). Rastermap and k-means results converge as the number of clusters increases.
+\textbf{b} The specialization score based on k-means cluster counts is not correlated with the anatomical hierarchy score (based on tract tracing \cite{harris2019hierarchical}).
+\textbf{c} As in \textbf{b}, the decoding-based specialization score is not correlated with the anatomical hierarchy score.}    
+\label{fig:specialization_metrics}
+\end{fullwidth}
+\end{figure}
+
+\FloatBarrier
+
+\begin{figure}
+\centering
+\safeincludegraphics[width=\linewidth]{figures/movement_onset_subthreshold_wheel.pdf}
+\caption{\textbf{Wheel motion before the reported movement onset does not predict choice, and stimulus and movement windows overlap on most trials.}
+Data from 396 BWM sessions with wheel-trace data (128 mice, 11 laboratories).
+\textbf{a} Example wheel traces (3 mice) aligned to the reported movement onset (\texttt{firstMovement\_times}) and sign-normalized to the eventual movement direction. Onset detection uses wheel displacement only, not choice or direction. The shaded 20~ms before onset was excluded from pre-onset measurements.
+\textbf{b} Per-session percentage of trials in which the wheel direction matched the final choice, for net displacement from go cue to 20~ms before onset (blue) and for the first 50~ms after onset (green). Crosses show session median and interquartile range; the dashed line marks chance (50\%). \textbf{c} Distribution of reaction times (stimulus onset to movement onset) over the trials that enter the PETHs (0.08--2~s, choice made; 173,762 trials; dotted line, 80~ms lower bound; 6\% of trials above 800~ms not shown). Red: movement starts within the stimulus window (0--150~ms after stimulus onset; 39\%); orange: the stimulus window overlaps the 150~ms before movement onset (reaction time 150--300~ms; 43\%); grey: the windows are separate (18\%). Median reaction time 168~ms; per session, a median of 86\% of trials (IQR 74--92\%) have overlapping windows, and on average 60\% of the stimulus window overlaps the pre-movement window.
+\label{fig:movement_onset_subthreshold_wheel}
+}
+\end{figure}
+
+\FloatBarrier
+
+\begin{figure}
+\begin{fullwidth}
+\safeincludegraphics[width=\linewidth]{figures/regional_cluster_composition.pdf}
+\caption{\textbf{Cluster composition per brain region, and its dependence on the number of clusters.}
+\textbf{a} Fraction of each anatomical region's neurons in each of the 25 k-means clusters (Fig.~\ref{fig:functional_response_structure}; x-axis, cluster index 0--24, i.e.\ cluster number minus one; colours, cluster identity), for 155 of the 158 regions with at least 50 neurons (LDT, PFL and SAG are not shown). A region contains a median of 23 of the 25 clusters (range 14--25); 44 of the 158 regions contain all 25.
+\textbf{b} Number of response types (clusters) present per region against the number of k-means clusters $k$ (10, 15, 25, 40, 60, 100; k-means as in Fig.~\ref{fig:functional_response_structure}, the 25-cluster solution is the one used throughout), for the 158 regions with at least 50 neurons (black) and for groups of the same sizes formed by shuffling neurons between regions (red; median over 100 shuffles), which shows how many types sampling alone allows. Lines, median over regions; bands, interquartile range; dotted line, all $k$ types. Labels give the median for the real regions.
+\label{fig:regional_cluster_composition}
+}
+
+\end{fullwidth}
+\end{figure}
+
+\FloatBarrier
+
+\section*{Cortical--subcortical separation in functional composition space}
+
+  To quantify the cortical--subcortical distinction in functional cell-type
+  composition, we computed for each anatomical region containing at least 20 neurons
+  a 25-dimensional composition vector $\mathbf{p}_r$, where $p_{r,k}$ is the
+  fraction of neurons in region $r$ assigned to functional cluster $k$
+  ($K = 25$ k-means clusters, all trials, as in Figs.~\ref{fig:functional_response_structure}--\ref{fig:anatomy_function}).
+  Neurons were labelled cortical (Cosmos groups: Isocortex, OLF, HPF, CTXsp)
+  or subcortical (CNU, TH, HY, MB, HB, CB); neurons whose region or Cosmos label
+  is `void' or `root' were excluded, yielding 198 regions (68 cortical, 130 subcortical).
+
+  Three complementary metrics were applied.
+  First, a \textbf{weighted Fisher criterion}
+  \begin{equation}
+      D = \frac{\|\boldsymbol{\mu}_{\mathrm{ctx}} -
+                 \boldsymbol{\mu}_{\mathrm{sub}}\|_2}
+               {\sqrt{(\sigma^2_{\mathrm{ctx}} +
+                       \sigma^2_{\mathrm{sub}})/2}},
+  \end{equation}
+  where $\boldsymbol{\mu}$ and $\sigma^2$ are the cell-count-weighted centroid
+  and mean squared deviation of regional composition vectors within each group.
+  Weighting by cell count means the result reflects neuron-weighted regional
+  composition rather than treating each region equally, because regions with few
+  neurons give unreliable composition estimates. The null distribution was obtained
+  by shuffling the cortical/subcortical labels of regions (group sizes kept).
+  Second, \textbf{PERMANOVA} \citep{Anderson2001} was applied to the matrix of
+  pairwise Euclidean distances between composition vectors (unweighted), with
+  cortical/subcortical as the grouping factor (scikit-bio, 1000 permutations).
+  Effect size $R^2$ was derived from the pseudo-$F$ statistic as
+  $R^2 = F / (F + n - 2)$, where $n$ is the number of regions.
+  Third, \textbf{PCA} was fitted to the composition matrix with rows weighted by
+  $\sqrt{n_r}$, and the composition vectors were projected after subtracting the
+  cell-count-weighted mean. Specialization ($1-H(\mathbf{p}_r)/\log K$) was compared
+  between groups with a Mann--Whitney U test.
+  For all permutation tests, empirical $p$-values use the $+1$ correction:
+  $p = (1 + \#\{T_{\mathrm{perm}} \geq T_{\mathrm{obs}}\}) /
+       (1 + N_{\mathrm{perm}})$,
+  giving a minimum resolvable $p$ of $0.001$ for 1000 permutations.
+
+\begin{figure}[h]
+\safeincludegraphics[width=\linewidth]{figures/cortical_subcortical_composition.pdf}
+\caption{\textbf{Cortical--subcortical separation in functional-cluster composition and firing rate.}
+For each of 198 anatomical regions ($\geq$20 neurons; 68 cortical, 130 subcortical; all trials, 47,378 neurons), the fraction of its neurons in each of the 25 k-means clusters of Figs.~\ref{fig:functional_response_structure}--\ref{fig:anatomy_function} (composition vector).
+\textbf{a} PCA of the composition vectors (fit with rows weighted by $\sqrt{n_\mathrm{cells}}$, axes centred on the weighted mean; PC1 24\%, PC2 18\% of the variance). Regions in Allen atlas colours; circles cortical, squares subcortical; dashed ellipses, 1\,s.d.; the ten largest regions labelled. Cortical and subcortical regions are shifted along PC1 but overlap broadly.
+\textbf{b} Cell-count-weighted Fisher criterion $D$ between cortical and subcortical composition vectors (vertical line, $D=0.62$) and its null distribution from 1,000 region-label shuffles ($0.20\pm0.05$; $p=0.001$, the smallest possible).
+\textbf{c} PERMANOVA on Euclidean distances between composition vectors: significant but small group effect (pseudo-$F=10.2$, $R^2=0.050$, $p=0.001$).
+\textbf{d} Specialization ($1-H(\mathbf{p})/\log K$) does not differ between cortical and subcortical regions (Mann--Whitney $p=0.80$).
+\textbf{e} Regional median firing rate versus number of recorded neurons across all 198 anatomical regions (Allen atlas colours; dot size scales with neuron count). Cortical regions (green) fire slower than subcortical regions, independently of sampling ($\rho=-0.07$).}
+\label{fig:cortical_subcortical_specialization}
 \end{figure}
 
 \FloatBarrier
@@ -48,23 +142,47 @@ Dashed lines show the one-sided Bonferroni-corrected clustering criterion; its l
 \FloatBarrier
 
 \begin{figure}
-\centering
-\safeincludegraphics[width=\linewidth]{figures/movement_onset_subthreshold_wheel.pdf}
-\caption{\textbf{Wheel motion before the reported movement onset does not predict choice, and stimulus and movement windows overlap on most trials.}
-Data from 396 BWM sessions (128 mice, 11 laboratories).
-\textbf{a} Example wheel traces (3 mice) aligned to the reported movement onset (\texttt{firstMovement\_times}) and sign-normalized to the eventual movement direction. Onset detection uses wheel displacement only, not choice or direction. The shaded 20~ms before onset was excluded from pre-onset measurements.
-\textbf{b} Per-session percentage of trials in which the wheel direction matched the final choice, for net displacement from go cue to 20~ms before onset (blue) and for the first 50~ms after onset (green). Crosses show session median and interquartile range; the dashed line marks chance (50\%). \textbf{c} Distribution of reaction times (stimulus onset to movement onset) over the trials that enter the PETHs (0.08--2~s, choice made; 173,762 trials; dotted line, 80~ms lower bound; 6\% of trials above 800~ms not shown). Red: movement starts within the stimulus window (0--150~ms after stimulus onset; 39\%); orange: the stimulus window overlaps the 150~ms before movement onset (reaction time 150--300~ms; 43\%); grey: the windows are separate (18\%). Median reaction time 168~ms; per session, a median of 86\% of trials (IQR 74--92\%) have overlapping windows, and on average 60\% of the stimulus window overlaps the pre-movement window.
-\label{fig:movement_onset_subthreshold_wheel}
-}
+\safeincludegraphics[width=0.92\linewidth]{figures/latency_tiling_controls.pdf}
+\caption{\textbf{Latency-tiling controls: low-firing-rate clusters, noise degradation of dense tiling, matched-rate latency replication, anatomical hierarchy, and partner-null distributions.} Groups and data as in Fig.~\ref{fig:latency_tiling} (dense tiling, Rastermap clusters 21--28, 4,251 neurons; low firing rate, 25 clusters 0--3, 5--7, 44--49, 51--54, 61--62 and 64--69, 11,621 neurons; other, remaining clusters).
+\textbf{a} Odd/even reliability per neuron over the two concordant stimulus-aligned types (dotted, medians: low firing rate 0.09, dense tiling 0.82, other 0.26).
+\textbf{b} Cross-validated time--time correlation (odd vs even bins), within and across trial types: a widening diagonal for dense tiling (0.42, 0.36), faint for low-firing-rate clusters (0.06, 0.03).
+\textbf{c} Anatomical-region composition of low-firing-rate clusters, normalised by each region's neuron count (as Fig.~\ref{fig:anatomy_function}f).
+\textbf{d} Rastermap clusters: cortical fraction vs median firing rate (dot size, cluster size; dotted, overall). Low-rate clusters are more cortical ($\rho=-0.63$); the 25 low-firing-rate clusters lie top left.
+\textbf{e--g} Noise alone turns dense tiling into low-rate statistics. Dense-tiling cells with added noise scaled per neuron to match the low-firing-rate reliability distribution ($1/\sqrt{\text{trials}}$ per trial type; Methods), sorted by their own odd-trial Rastermap fit; \textbf{e} odd, \textbf{f} even trials, six stimulus-aligned types. \textbf{g} Median odd/even reliability (over all six stimulus-aligned types; compare \textbf{a}), fraction with $r\geq0.3$, cross-validated lag-0 time--time correlation and held-out peak-latency replication ($\rho$) for low-firing-rate clusters, noisy dense tiling and dense tiling (95\% bootstrap CIs, 1,000 neuron resamples).
+\textbf{h} Latency replication at matched firing rate: Spearman $\rho$ between odd-trial concordant and even-trial held-out stimulus peak latencies (interior peaks 6--144\,ms) versus other neurons resampled to the same rate distribution. Low-firing-rate clusters replicate less than rate-matched other neurons (0.18 vs 0.28; $n=10,096$), dense tiling more (0.75 vs 0.42; $n=3,949$; median and 95\% CI over 1,000 draws; $p=0.001$).
+\textbf{i, j} Median held-out peak latency per anatomical region (cortex, circles; thalamus, squares; $\ge10$ reliable neurons, $r\geq0.3$) against anatomical hierarchy score \cite{harris2019hierarchical}: \textbf{i} after stimulus onset (55 areas; $\rho=-0.25$, permutation $p=0.07$; odd/even regional $\rho=0.73$); \textbf{j} 150\,ms before movement onset (53 areas; $\rho=-0.16$, $p=0.24$; odd/even $\rho=0.84$).
+\textbf{k} Partner-null distributions (1,000 draws; complementing Fig.~\ref{fig:latency_tiling}h) for dense-tiling, other and low-firing-rate cells, separating cross-probe Beryl (solid), any-probe Beryl (dashed), Cosmos (dotted) and same-probe other-Beryl pairing (grey shaded: $r=0.24$, 0.028, 0.014) from same-neuron $r$ (vertical line); shared probe timing accounts for over half of the unstratified within-region correlation in dense and other cells.}
+\label{fig:latency_tiling_controls}
 \end{figure}
 
 \FloatBarrier
 
-
-
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrr}
+\hline
+\textbf{Acronym} & \textbf{Region name} & \textbf{\# recordings} & \textbf{\# neurons} & \textbf{\# good neurons} \\
+\hline
+VISal  & Anterolateral visual area      & 5  & 697  & 95  \\
+VISam  & Anteromedial visual area       & 26 & 2581 & 374 \\
+VISl   & Lateral visual area            & 14 & 1559 & 151 \\
+VISp   & Primary visual area            & 65 & 8559 & 880 \\
+VISpl  & Posterolateral visual area     & 14 & 523  & 95  \\
+VISpm  & Posteromedial visual area      & 22 & 1995 & 241 \\
+VISli  & Laterointermediate area        & 9  & 656  & 83  \\
+VISpor & Postrhinal area                & 8  & 889  & 99  \\
+\hline
+\end{tabular}
+\caption{
+\textbf{Visual cortical regions included in the dataset.}
+For each Allen visual cortical area, the table reports the region acronym, full region name, number of recordings, total number of recorded neurons, and number of neurons passing the ``good neuron'' quality criterion across all 699 BWM insertions (before the $\geq10$-trial-per-PETH session filter that leaves 515 insertions in the supersession, e.g.\ 656 VISp neurons). Find this information for all regions at \cite{IBLRegionInfo}. 
+}
+\label{tab:visual_regions}
+\end{table}
 
 \FloatBarrier
 
+% === Archived (commented-out) earlier SI figures ===
 \iffalse % left out 2026-10-12 (umap_clustering_resolution)
 \begin{figure}
 \begin{fullwidth}
@@ -75,9 +193,6 @@ Data from 396 BWM sessions (128 mice, 11 laboratories).
 \end{fullwidth}
 \end{figure}
 \fi
-
-\FloatBarrier
-
 
 \iffalse % left out 2026-10-12 (rastermap_cross_validation)
 \begin{figure}
@@ -90,9 +205,6 @@ Trials are split into two sets (train and test) for each alignment and trial typ
 \end{fullwidth}
 \end{figure}
 \fi
-
-\FloatBarrier
-
 
 \iffalse % left out 2026-10-12 (rastermap_functional_categories)
 \begin{figure}
@@ -107,10 +219,6 @@ Right: The corresponding neuron fraction of each group.
 \end{fullwidth}
 \end{figure}
 \fi
-
-
-\FloatBarrier
-
 
 \iffalse % left out 2026-10-12 (sequence_shuffle_control)
 \begin{figure}
@@ -127,42 +235,6 @@ Right: The corresponding neuron fraction of each group.
 \end{fullwidth}
 \end{figure}
 \fi
-
-\FloatBarrier
-
-
-\begin{figure}
-\begin{fullwidth}
-\safeincludegraphics[width=\linewidth]{figures/regional_cluster_composition.pdf}
-\caption{\textbf{Cluster composition per brain region, and its dependence on the number of clusters.}
-\textbf{a} Fraction of each anatomical region's neurons in each of the 25 k-means clusters (Fig.~\ref{fig:functional_response_structure}; x-axis, cluster index 0--24, i.e.\ cluster number minus one; colours, cluster identity), for 155 of the 158 regions with at least 50 neurons (LDT, PFL and SAG are not shown). A region contains a median of 23 of the 25 clusters (range 14--25); 44 of the 158 regions contain all 25.
-\textbf{b} Number of response types (clusters) present per region against the number of k-means clusters $k$ (10, 15, 25, 40, 60, 100; k-means as in Fig.~\ref{fig:functional_response_structure}, the 25-cluster solution is the one used throughout), for the 158 regions with at least 50 neurons (black) and for groups of the same sizes formed by shuffling neurons between regions (red; median over 100 shuffles), which shows how many types sampling alone allows. Lines, median over regions; bands, interquartile range; dotted line, all $k$ types. Labels give the median for the real regions.
-\label{fig:regional_cluster_composition}
-}
-
-\end{fullwidth}
-\end{figure}
-
-\FloatBarrier
-
-
-
-\begin{figure}
-\begin{fullwidth}
-\safeincludegraphics[width=\linewidth]{figures/specialization_metric_comparison.pdf}
-\caption{\textbf{Specialization metrics compared, and regional diversity of responses.}
-\textbf{a} The correlation between the k-means and decoding-based specialization scores (Fig.~\ref{fig:anatomy_function}j) is stable under variation of the number of k-means clusters above about 15, and is also significant when using Rastermap clusters (green, red). Rastermap and k-means results converge as the number of clusters increases.
-\textbf{b} The specialization score based on k-means cluster counts is not correlated with the anatomical hierarchy score (based on tract tracing \cite{harris2019hierarchical}).
-\textbf{c} As in \textbf{b}, the decoding-based specialization score is not correlated with the anatomical hierarchy score.
-\textbf{d} Anatomical regions are only slightly less diverse than random groups of neurons, and far more diverse than groups of functionally similar neurons. Within-group standard deviation of neurons' $z$-scored feature vectors in the full feature space (root-mean-square distance to the group's mean feature vector; Methods), as a fraction of that of all neurons, for anatomical regions with at least 20 neurons (blue, 198), random groups of the anatomical regions' sizes (red; 1,000 allocations, counts divided by 1,000) and $k$-means groups ($k=198$, fit on all neurons; green, 197 clusters with at least 20 neurons). Mean: $k$-means groups 0.831, anatomical regions 0.988, random groups $1.000\pm0.0003$, so anatomical regions lie 93\% of the way from functional to random groups. Permutation test: the test statistic is the mean within-group standard deviation over the 198 anatomical regions (0.988); its null distribution is the same mean for each of 1,000 random allocations, in which anatomical region labels are permuted across all neurons, so that group sizes are kept and only the assignment of neurons to groups is randomised ($1.000\pm0.0003$). The one-sided $p$ is the fraction of allocations, counting the observed one, whose mean is at most the observed mean: none of the 1,000 reached it, so $p=1/1{,}001\approx0.001$, the smallest value attainable with this number of allocations (the observed mean lies 38 standard deviations of the null below its mean; the lowest of the 1,000 allocations was 0.999). $k$-means groups are formed to minimise this spread, so they set a lower reference rather than test anything.
-}    
-\label{fig:specialization_metrics}
-\end{fullwidth}
-\end{figure}
-
-
-\FloatBarrier
-
 
 \iffalse % left out 2026-10-12 with the mixed-selectivity analysis (basis vectors, k40)
 \begin{figure}
@@ -190,10 +262,6 @@ Same figure as Fig \ref{fig:mixed_selectivity} but with 40 k-means clusters as a
 \end{fullwidth}
 \end{figure}
 \fi
-
-
-\FloatBarrier
-
 
 \iffalse % left out 2026-10-12: Louvain functional-similarity networks (section, Figs., Tables)
 \section{Dynamically evolving phase-specific functional similarity networks}
@@ -444,64 +512,14 @@ Created by randomly shuffling region labels of all cells before computing the fu
 
 \fi
 
-\section*{Cortical--subcortical separation in functional composition space}
-
-  To quantify the cortical--subcortical distinction in functional cell-type
-  composition, we computed for each anatomical region containing at least 20 neurons
-  a 25-dimensional composition vector $\mathbf{p}_r$, where $p_{r,k}$ is the
-  fraction of neurons in region $r$ assigned to functional cluster $k$
-  ($K = 25$ k-means clusters, all trials, as in Figs.~\ref{fig:functional_response_structure}--\ref{fig:anatomy_function}).
-  Neurons were labelled cortical (Cosmos groups: Isocortex, OLF, HPF, CTXsp)
-  or subcortical (CNU, TH, HY, MB, HB, CB); neurons whose region or Cosmos label
-  is `void' or `root' were excluded, yielding 198 regions (68 cortical, 130 subcortical).
-
-  Three complementary metrics were applied.
-  First, a \textbf{weighted Fisher criterion}
-  \begin{equation}
-      D = \frac{\|\boldsymbol{\mu}_{\mathrm{ctx}} -
-                 \boldsymbol{\mu}_{\mathrm{sub}}\|_2}
-               {\sqrt{(\sigma^2_{\mathrm{ctx}} +
-                       \sigma^2_{\mathrm{sub}})/2}},
-  \end{equation}
-  where $\boldsymbol{\mu}$ and $\sigma^2$ are the cell-count-weighted centroid
-  and mean squared deviation of regional composition vectors within each group.
-  Weighting by cell count means the result reflects neuron-weighted regional
-  composition rather than treating each region equally, because regions with few
-  neurons give unreliable composition estimates. The null distribution was obtained
-  by shuffling the cortical/subcortical labels of regions (group sizes kept).
-  Second, \textbf{PERMANOVA} \citep{Anderson2001} was applied to the matrix of
-  pairwise Euclidean distances between composition vectors (unweighted), with
-  cortical/subcortical as the grouping factor (scikit-bio, 1000 permutations).
-  Effect size $R^2$ was derived from the pseudo-$F$ statistic as
-  $R^2 = F / (F + n - 2)$, where $n$ is the number of regions.
-  Third, \textbf{PCA} was fitted to the composition matrix with rows weighted by
-  $\sqrt{n_r}$, and the composition vectors were projected after subtracting the
-  cell-count-weighted mean. Specialization ($1-H(\mathbf{p}_r)/\log K$) was compared
-  between groups with a Mann--Whitney U test.
-  For all permutation tests, empirical $p$-values use the $+1$ correction:
-  $p = (1 + \#\{T_{\mathrm{perm}} \geq T_{\mathrm{obs}}\}) /
-       (1 + N_{\mathrm{perm}})$,
-  giving a minimum resolvable $p$ of $0.001$ for 1000 permutations.
-
-\begin{figure}[h]
-\safeincludegraphics[width=\linewidth]{figures/cortical_subcortical_composition.pdf}
-\caption{\textbf{Cortical--subcortical separation in functional-cluster composition space.}
-For each of 198 anatomical regions ($\geq$20 neurons; 68 cortical, 130 subcortical; all trials, 47,378 neurons), the fraction of its neurons in each of the 25 k-means clusters of Figs.~\ref{fig:functional_response_structure}--\ref{fig:anatomy_function} (composition vector).
-\textbf{a} PCA of the composition vectors (fit with rows weighted by $\sqrt{n_\mathrm{cells}}$, axes centred on the weighted mean; PC1 24\%, PC2 18\% of the variance). Regions in Allen atlas colours; circles cortical, squares subcortical; dashed ellipses, 1\,s.d.; the ten largest regions labelled. Cortical and subcortical regions are shifted along PC1 but overlap broadly.
-\textbf{b} Cell-count-weighted Fisher criterion $D$ between cortical and subcortical composition vectors (vertical line, $D=0.62$) and its null distribution from 1,000 region-label shuffles ($0.20\pm0.05$; $p=0.001$, the smallest possible).
-\textbf{c} PERMANOVA on Euclidean distances between composition vectors: significant but small group effect (pseudo-$F=10.2$, $R^2=0.050$, $p=0.001$).
-\textbf{d} Specialization ($1-H(\mathbf{p})/\log K$) does not differ between cortical and subcortical regions (Mann--Whitney $p=0.80$).}
-\label{fig:cortical_subcortical_specialization}
-\end{figure}
-
-  \iffalse % left out 2026-10-12 (cortex_rate)
+\iffalse % left out 2026-10-12 (cortex_rate)
 \begin{figure}[h]
 \safeincludegraphics[width=\linewidth]{figures/cortex_rate.pdf}
   \caption{\textbf{The cortical--subcortical divide in response types is mainly a firing-rate divide.}
 All trials, 47,378 neurons in 515 insertions (the neurons of Fig.~\ref{fig:anatomy_function}a with a cortical or subcortical Cosmos label). Cortical: Isocortex, OLF, HPF, CTXsp (green in the Swanson maps); subcortical: CNU, TH, HY, MB, HB, CB (pink/orange); neurons with Beryl or Cosmos label root or void removed. Firing rate: mean spike count of the feature vector (all PETH windows), in Hz.
 \textbf{a} Firing rate per Cosmos area (violins; dots, medians; bars, interquartile range). Subcortical neurons fire about twice as fast as cortical neurons (median 6.9 vs 3.5\,Hz).
-\textbf{b} Median rate of each Beryl region ($\geq$20 neurons; 198 regions, 68 cortical), ranked, coloured by Cosmos area as in \textbf{a}. Inset: fraction of cortical regions in a running window of 21 ranks (dotted, overall fraction). Regional median rate separates cortical from subcortical regions (AUC 0.87); it does not depend on the number of neurons recorded per region (Fig.~\ref{fig:latency_tiling}j).
-\textbf{c} Decoding a single neuron's cortical or subcortical location (logistic regression, 5-fold cross-validation grouped by insertion, so test probes are never seen in training; AUC) from its rate, odd/even reliability, peak stimulus latency (as Fig.~\ref{fig:latency_tiling}e), k-means cluster (Fig.~\ref{fig:anatomy_function}a), response shape (30 principal components of the $z$-scored feature vector) or shape and rate. Bottom: rate-matched neurons (cortical and subcortical neurons subsampled to the same log-rate histogram; mean of 5 resamples, 34,152 neurons each). Rate is the best single predictor (0.64); response shape adds little to it (0.66); on rate-matched neurons, response type and shape keep a small separation (0.58).
+\textbf{b} Median rate of each Beryl region ($\geq$20 neurons; 198 regions, 68 cortical), ranked, coloured by Cosmos area as in \textbf{a}. Inset: fraction of cortical regions in a running window of 21 ranks (dotted, overall fraction). Regional median rate separates cortical from subcortical regions (AUC 0.87); it does not depend on the number of neurons recorded per region (Fig.~\ref{fig:cortical_subcortical_specialization}e).
+\textbf{c} Decoding a single neuron's cortical or subcortical location (logistic regression, 5-fold cross-validation grouped by insertion, so test probes are never seen in training; AUC) from its rate, odd/even reliability, peak stimulus latency (as Fig.~\ref{fig:latency_tiling}f), k-means cluster (Fig.~\ref{fig:anatomy_function}a), response shape (30 principal components of the $z$-scored feature vector) or shape and rate. Bottom: rate-matched neurons (cortical and subcortical neurons subsampled to the same log-rate histogram; mean of 5 resamples, 34,152 neurons each). Rate is the best single predictor (0.64); response shape adds little to it (0.66); on rate-matched neurons, response type and shape keep a small separation (0.58).
 \textbf{d} The cortical--subcortical separation of old Fig.~\ref{fig:cortical_subcortical_specialization}, recomputed: cell-weighted Fisher criterion $D$ between the regions' 25-cluster composition vectors (fraction of the region's neurons in each k-means cluster; regions $\geq$20 neurons), dots; grey, 95\% range of region-label shuffles (1,000 for all neurons, 200 per resample otherwise; line, median). Response-type composition, all neurons: $D=0.62$ (shuffle $0.20\pm0.05$, $p=0.001$). Random subsamples of the rate-matched size (20 resamples): $D=0.60$. Rate-matched (20 resamples): $D=0.50$, still above all shuffles ($p=0.005$). The same statistic on 25 rate-quantile bins instead of response types: $D=1.01$: regions differ more in their rate distributions than in their response types.
 \textbf{e} k-means clusters of Fig.~\ref{fig:anatomy_function}a (numbers): fraction of cortical neurons vs median rate (dot size, cluster size; dotted, overall cortical fraction). Low-rate clusters are more cortical (Spearman $\rho=-0.39$).
 \textbf{f} As \textbf{e} for the 100 Rastermap clusters of Fig.~\ref{fig:latency_tiling}a ($\rho=-0.63$); blue, sparse-tiling clusters; orange, dense-tiling clusters.
@@ -510,38 +528,3 @@ All trials, 47,378 neurons in 515 insertions (the neurons of Fig.~\ref{fig:anato
 \label{fig:cortex_rate}
 \end{figure}
 \fi
-
-
-\begin{table}[h]
-\centering
-\begin{tabular}{llrrr}
-\hline
-\textbf{Acronym} & \textbf{Region name} & \textbf{\# recordings} & \textbf{\# neurons} & \textbf{\# good neurons} \\
-\hline
-VISal  & Anterolateral visual area      & 5  & 697  & 95  \\
-VISam  & Anteromedial visual area       & 26 & 2581 & 374 \\
-VISl   & Lateral visual area            & 14 & 1559 & 151 \\
-VISp   & Primary visual area            & 65 & 8559 & 880 \\
-VISpl  & Posterolateral visual area     & 14 & 523  & 95  \\
-VISpm  & Posteromedial visual area      & 22 & 1995 & 241 \\
-VISli  & Laterointermediate area        & 9  & 656  & 83  \\
-VISpor & Postrhinal area                & 8  & 889  & 99  \\
-\hline
-\end{tabular}
-\caption{
-\textbf{Visual cortical regions included in the dataset.}
-For each Allen visual cortical area, the table reports the region acronym, full region name, number of recordings, total number of recorded neurons, and number of neurons passing the ``good neuron'' quality criterion. Find this information for all regions at \cite{IBLRegionInfo}. 
-}
-\label{tab:visual_regions}
-\end{table}
-
-
-\begin{figure}
-\begin{fullwidth}
-\includegraphics[width=0.85\linewidth]{figures/structure_tree.pdf}
-\caption{\textbf{Anatomical hierarchy for all used regions}
-For each of the used regions, at the level of the anatomical regions used here (Methods), the parent structures are shown with full names and acronyms, up to "Cosmos" hierarchical level. Find the full anatomical hierarchy tree at \href{https://atlas.brain-map.org/atlas}{the Allen adult mouse brain atlas}.
-\label{fig:recorded_regions_tree}
-}
-\end{fullwidth}
-\end{figure}

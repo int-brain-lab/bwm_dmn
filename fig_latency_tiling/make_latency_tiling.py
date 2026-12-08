@@ -37,6 +37,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.transforms  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize, PowerNorm  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 from seq_common import use_private_base  # noqa: E402
@@ -56,7 +58,7 @@ import make_cortex_rate as cortex_rate  # noqa: E402  (Fig. S11f scatter, region
 MM = 1 / 25.4
 ROW_BLOCK = 5
 # Groups = cluster sets of the a, b fit (latency_tiling_groups.py)
-GROUPS = {"sparse tiling": (latency_tiling_groups.SPARSE, "#1f77b4"), "dense tiling": (latency_tiling_groups.DENSE, "#ff7f0e")}
+GROUPS = {"low firing rate": (latency_tiling_groups.SPARSE, "#1f77b4"), "dense tiling": (latency_tiling_groups.DENSE, "#ff7f0e")}
 N_PIE_LABELS = 10
 PIE_NMIN = 50  # regions with fewer neurons in the stack are left out of the pies
 STIM6 = ["block_change_s", "stimLbLcL", "stimLbRcL", "stimRbRcR", "stimRbLcR", "mistake_s"]
@@ -91,12 +93,12 @@ def runs(clusters):
     return out
 
 
-def bracket(ax, lo, hi, color, text=None):
+def bracket(ax, lo, hi, color, text=None, x=1.02, text_dx=0.025):
     trans = blended_transform_factory(ax.transAxes, ax.transData)
-    ax.plot([1.02, 1.02], [lo, hi], color=color, lw=2.2, transform=trans,
+    ax.plot([x, x], [lo, hi], color=color, lw=2.2, transform=trans,
             clip_on=False, solid_capstyle="butt")
     if text:
-        ax.text(1.045, (lo + hi) / 2, text, color=color, rotation=90, ha="left",
+        ax.text(x + text_dx, (lo + hi) / 2, text, color=color, rotation=90, ha="left",
                 va="center", fontsize=5, transform=trans)
 
 
@@ -114,7 +116,7 @@ def group_pies(fig, cell, r):
                                    mapping="Beryl"))
     G = latency_tiling_groups.group_indices(r)
     data = []
-    for g, name in (("dense", "dense tiling"), ("sparse", "sparse tiling")):
+    for g, name in (("dense", "dense tiling"), ("sparse", "low firing rate")):
         idx = G[g][keep[G[g]]]
         counts = fig_anatomy.Counter(regs[idx])
         order = [x for x in canonical if x in counts and total[x] >= PIE_NMIN]
@@ -151,12 +153,58 @@ def group_pies(fig, cell, r):
     return axes
 
 
-def cortex_rate_panel(ax):
+def single_pie(fig, cell, r, which="dense", title_y=1.18):
+    """Draw one Beryl composition pie (dense tiling or low firing rate) with shared label scaling."""
+    br = fig_anatomy.BrainRegions()
+    regs = np.asarray(br.id2acronym(np.asarray(r["ids"]), mapping="Beryl")).astype(str)
+    keep = ~np.isin(np.char.lower(regs), ["root", "void"])
+    total = fig_anatomy.Counter(regs[keep])
+    canonical = list(br.id2acronym(np.load(Path(fig_anatomy.iblatlas.__file__).parent / "beryl.npy"),
+                                   mapping="Beryl"))
+    G = latency_tiling_groups.group_indices(r)
+    data = {}
+    for g, name in (("dense", "dense tiling"), ("sparse", "low firing rate")):
+        idx = G[g][keep[G[g]]]
+        counts = fig_anatomy.Counter(regs[idx])
+        order = [x for x in canonical if x in counts and total[x] >= PIE_NMIN]
+        order += sorted(x for x in counts if x not in set(order) and total[x] >= PIE_NMIN)
+        w = np.array([counts[x] / total[x] for x in order])
+        data[g] = (name, order, w / w.sum(), G[g].size)
+    top = [np.sort(v[2])[::-1][:N_PIE_LABELS] for v in data.values()]
+    f_lo, f_hi = min(float(t.min()) for t in top), max(float(t.max()) for t in top)
+
+    name, order, frac, n = data[which]
+    ax = fig.add_subplot(cell, projection="polar")
+    edges = np.r_[0.0, 2 * np.pi * np.cumsum(frac)]
+    colors = fig_anatomy.region_colors(br, order)
+    ax.bar(edges[:-1], np.ones(len(frac)), width=np.diff(edges), bottom=0.0,
+           align="edge", color=colors, edgecolor=colors, linewidth=0.15)
+    ax.set_ylim(0, fig_anatomy.PIE_RMAX)
+    ax.set_axis_off()
+    titles = [ax.text(0.5, title_y, f"{name} (n = {n:,})", transform=ax.transAxes, ha="center",
+                      va="bottom", fontsize=6, color=GROUPS[name][1])]
+    labels = []
+    for i in np.argsort(-frac)[:N_PIE_LABELS]:
+        ax.bar(edges[i], 1.0, width=edges[i + 1] - edges[i], bottom=0.0, align="edge",
+               fill=False, edgecolor="white", linewidth=0.5, zorder=3)
+        mid = edges[i] + np.pi * frac[i]
+        size = 3.5 + 3.5 * (frac[i] - f_lo) / (f_hi - f_lo)
+        t = ax.text(mid, 1.06, order[i], rotation_mode="anchor", va="center",
+                    fontsize=size, color=colors[i], clip_on=False)
+        fig_anatomy.orient_radially(t, mid)
+        t.wedge_mid = mid
+        labels.append(t)
+    fig_anatomy.separate_labels(fig, labels, titles)
+    fig_anatomy.check_labels_centred(fig, labels)
+    return ax
+
+
+def cortex_rate_panel(ax, letter="g"):
     """i: per Rastermap cluster of a, b, cortical fraction vs median rate
     (../fig_si/results/cortex_rate.npz; drawn as in Fig. S11f)."""
     R = np.load(FIG_SI / "results/cortex_rate.npz", allow_pickle=True)
     cl = R["rm_cluster"].astype(int)
-    col = np.where(np.isin(cl, latency_tiling_groups.SPARSE), GROUPS["sparse tiling"][1],
+    col = np.where(np.isin(cl, latency_tiling_groups.SPARSE), GROUPS["low firing rate"][1],
                    np.where(np.isin(cl, latency_tiling_groups.DENSE), GROUPS["dense tiling"][1], "0.6"))
     o = np.argsort(col != "0.6", kind="stable")  # grey first, so blue / orange lie on top
     cortex_rate.scatter_clusters(ax, R["rm_med"][o], R["rm_ctx"][o], R["rm_n"][o], R["base_ctx"],
@@ -167,20 +215,21 @@ def cortex_rate_panel(ax):
                 arrowprops=dict(arrowstyle="-", lw=0.4, color="0.3"), va="bottom")
     ax.set_ylim(0, 0.8)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.text(0.98, 0.3, "sparse tiling", color=GROUPS["sparse tiling"][1], transform=ax.transAxes,
-            ha="right", fontsize=5)
-    ax.text(0.98, 0.2, "dense tiling", color=GROUPS["dense tiling"][1], transform=ax.transAxes,
-            ha="right", fontsize=5)
-    ax.text(-0.3, 1.06, "i", transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+    ax.text(0.98, 0.19, "low firing rate", color=GROUPS["low firing rate"][1], transform=ax.transAxes,
+            ha="right", fontsize=4.6)
+    ax.text(0.98, 0.08, "dense tiling", color=GROUPS["dense tiling"][1], transform=ax.transAxes,
+            ha="right", fontsize=4.6)
+    ax.text(-0.3, 1.06, letter, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
 
 
-def region_rate_panel(ax):
-    """j: one dot per Beryl region (>= 20 neurons, cortical and subcortical Cosmos areas),
+def region_rate_panel(ax, letter="h", lx=-0.18):
+    """One dot per Beryl region (>= 20 neurons, cortical and subcortical Cosmos areas),
     Beryl colour: median firing rate vs number of neurons (../fig_si/results/cortex_rate.npz)."""
     R = np.load(FIG_SI / "results/cortex_rate.npz", allow_pickle=True)
     cortex_rate.panel_region_scatter(ax, R, cortex_rate.beryl_colors(R["reg_names"]))
     ax.spines[["top", "right"]].set_visible(False)
-    ax.text(-0.3, 1.06, "j", transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+    if letter:
+        ax.text(lx, 1.06, letter, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
 
 
 def shuffle_panel(fig, cell, letter):
@@ -216,7 +265,7 @@ def noise_panels(fig, cells, letters):
         ax.text(x1 - L - 4, 1.015, "50 ms", ha="right", va="center", fontsize=4.5, transform=tr)
         ax.text(-0.22, 1.06, letters[k], transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
     ax = fig.add_subplot(cells[2])
-    names = ["sparse tiling", "dense tiling + noise", "dense tiling"]
+    names = ["low firing rate", "dense tiling + noise", "dense tiling"]
     colors = ["#1f77b4", "0.45", "#ff7f0e"]
     metrics = ["median reliability", "fraction r ≥ 0.3", "xval lag-0 corr", "peak-time ρ"]
     S = D["stats"]
@@ -227,7 +276,7 @@ def noise_panels(fig, cells, letters):
         ax.errorbar(x, S[j], yerr=[S[j] - CI[j][:, 0], CI[j][:, 1] - S[j]], fmt="none", ecolor="k",
                     elinewidth=0.5, capsize=1.2)
     ax.set_xticks(range(4), metrics, fontsize=5)
-    ax.set_title("noise alone turns dense tiling into sparse-tiling statistics", fontsize=6)
+    ax.set_title("noise alone turns dense tiling into low-rate statistics", fontsize=6)
     ax.legend(frameon=False, fontsize=4.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.text(-0.1, 1.06, letters[2], transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
@@ -244,11 +293,16 @@ def save(fig, stem):
     print(f"Saved {stem}.pdf/.png and {stem.name}_printer.pdf")
 
 
+RASTER_NORM = PowerNorm(gamma=0.5, vmin=0.0, vmax=1.5)
+
+
 def raster(fig, rect, img, r, n_rows, title, show_ylabel):
     """Raster with PETH-type labels, dotted segment boundaries, 200 ms bar."""
     ax = fig.add_axes(rect)
+    ax.set_facecolor("0.4")
     n_bins = sum(r["len"].values())
-    ax.imshow(img, aspect="auto", interpolation="antialiased", rasterized=True,
+    ax.imshow(img, cmap="gray_r", norm=RASTER_NORM, aspect="auto",
+              interpolation="antialiased", alpha=0.95, rasterized=True,
               extent=(0, n_bins, n_rows, 0))
     trans = blended_transform_factory(ax.transData, ax.transAxes)
     start = 0
@@ -269,6 +323,68 @@ def raster(fig, rect, img, r, n_rows, title, show_ylabel):
     return ax
 
 
+
+def stim_choice_panel(fig, rect, cut, n_rows, alpha=0.01, vmax=1.4):
+    """Vertical 2-column strip (stim, choice) aligned 1:1 to Rastermap cluster row
+    spans cut[c]:cut[c+1] of panels a, b. Color = peak excess population distance
+    (BH q <= alpha over the 100 clusters; white = n.s.), from
+    ../sequence_analysis/results/stim_choice_sensitivity.npz."""
+    Z = np.load(SEQ_DIR / "results/stim_choice_sensitivity.npz")
+    cols = [("S_stim", "stim"), ("choice_stim", "choice")]
+    cmap = LinearSegmentedColormap.from_list(
+        "ari_gold", ["#fff8b8", "#ffe24a", "#f0c400", "#ba9900", "#846c00"]
+    )
+    norm = Normalize(vmin=0.0, vmax=vmax)
+
+    ax = fig.add_axes(rect)
+    ax.set_xlim(0, len(cols))
+    ax.set_ylim(n_rows, 0)
+    ax.set_xticks([])
+    ax.set_yticks([])
+
+    for j, (key, lbl) in enumerate(cols):
+        pk = Z[f"{key}__peak_excess"]
+        q = Z[f"{key}__q_bh"]
+        for c in range(len(cut) - 1):
+            y0, y1 = float(cut[c]), float(cut[c + 1])
+            sig = np.isfinite(q[c]) and (q[c] <= alpha) and np.isfinite(pk[c])
+            fc = cmap(norm(min(max(float(pk[c]), 0.0), vmax))) if sig else "white"
+            ax.add_patch(Rectangle((j, y0), 1.0, y1 - y0, facecolor=fc, edgecolor="none"))
+        ax.text(j + 0.5, 1.01, lbl, transform=blended_transform_factory(ax.transData, ax.transAxes),
+                rotation=seq_rasters.SEG_ROTATION, ha="left", va="bottom",
+                rotation_mode="anchor", fontsize=5.0, clip_on=False)
+
+    # Cluster horizontal dividers and column divider matching panels a, b
+    for y in cut[1:-1]:
+        ax.axhline(y, color="0.78", lw=0.2, zorder=5)
+    ax.axvline(1.0, color="0.65", lw=0.45, zorder=6)
+    for side in ("top", "right", "bottom", "left"):
+        ax.spines[side].set_visible(True)
+        ax.spines[side].set_linewidth(0.45)
+        ax.spines[side].set_color("0.35")
+
+    # Group brackets on right of strip so dense (bright) vs sparse (white) stands out immediately
+    for text, (clusters, color) in GROUPS.items():
+        rr = runs(clusters)
+        longest = max(rr, key=lambda x: x[1] - x[0])
+        for c0, c1 in rr:
+            bracket(ax, cut[c0], cut[c1 + 1], color,
+                    text if (c0, c1) == longest else None, x=1.10, text_dx=0.14)
+
+    # Slim vertical colorbar in open space beside clusters 72-99 (below blue bracket, zero overlap with panel g)
+    x0, y0, w, h = rect
+    cax = fig.add_axes([x0 + w + 0.010, y0 + 0.006, 0.010, 0.115])
+    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
+    sm.set_array([])
+    cb = fig.colorbar(sm, cax=cax, orientation="vertical")
+    cb.set_ticks([0.0, 0.7, 1.4])
+    cb.set_ticklabels(["0", "0.7", "1.4"])
+    cb.outline.set_linewidth(0.45)
+    cax.tick_params(labelsize=4.3, length=1.5, width=0.45, pad=1.2)
+    cb.set_label("peak excess dist.\n(q ≤ 0.01)", fontsize=4.4, labelpad=2.0)
+    return ax
+
+
 def main():
     seq_rasters.configure_style()
     d = use_private_base()
@@ -277,43 +393,49 @@ def main():
     med, cut = cluster_bounds(labels[order])
 
     # layout in mm from the top (fits with the caption on one A4 page)
-    H = 172.0  # figure height
-    R_TOP, R_H = 16.5, 76.0  # rasters a, b: top (below the PETH labels), height
-    ROW1 = (105.0, 130.0)  # c-f: top, bottom
-    ROW2 = (146.5, 163.5)  # g-j: top, bottom (pie labels extend below)
+    H = 172.0  # figure height (8-panel 3+3+2 layout: a-c, d-f, g-h)
+    R_TOP, R_H = 16.0, 74.0  # rasters a, b: top (below the PETH labels), height
+    ROW1 = (101.5, 127.0)  # d-f: dense zoom, RT-split, dense pie
+    ROW2 = (139.5, 165.0)  # g-h: within-region IQR ribbon, 3-bar predictability
     fig = plt.figure(figsize=(183 * MM, H * MM))
+    r_lefts = [0.055, 0.482]
+    r_w = 0.355
     for k, (key, title) in enumerate((("concat_z_train", "train: odd trials, sorted by their Rastermap fit"),
                                       ("concat_z", "test: even trials, same order (cross-validated)"))):
-        img = to_image(thresholded(np.asarray(r[key], np.float32)[order]))
-        ax = raster(fig, [0.06 + k * 0.48, 1 - (R_TOP + R_H) / H, 0.39, R_H / H], img, r, order.size, title,
+        img = np.asarray(r[key], np.float32)[order]
+        ax = raster(fig, [r_lefts[k], 1 - (R_TOP + R_H) / H, r_w, R_H / H], img, r, order.size, title,
                     show_ylabel=(k == 0))
         for y in cut[1:-1]:  # cluster boundaries
             ax.axhline(y, color="0.55", lw=0.15, zorder=5)
         ax.set_yticks(med[::5], [str(c) for c in range(0, med.size, 5)])
         ax.tick_params(axis="y", labelsize=4.5, length=1.5, pad=1)
-        for text, (clusters, color) in GROUPS.items():
-            rr = runs(clusters)
-            longest = max(rr, key=lambda x: x[1] - x[0])
-            for c0, c1 in rr:
-                bracket(ax, cut[c0], cut[c1 + 1], color, text if (c0, c1) == longest else None)
+        if k == 0:
+            for text, (clusters, color) in GROUPS.items():
+                rr = runs(clusters)
+                longest = max(rr, key=lambda x: x[1] - x[0])
+                for c0, c1 in rr:
+                    bracket(ax, cut[c0], cut[c1 + 1], color, text if (c0, c1) == longest else None)
         seq_rasters.label(fig, ax, "ab"[k], dy=0.04 * 180 / H)
 
-    g1 = fig.add_gridspec(1, 4, wspace=0.55, left=0.07, right=0.965,
-                          top=1 - ROW1[0] / H, bottom=1 - ROW1[1] / H)
-    g2 = fig.add_gridspec(1, 4, wspace=0.55, left=0.07, right=0.965,
-                          top=1 - ROW2[0] / H, bottom=1 - ROW2[1] / H)
-    # sparse_tornado draws: reliability, matched-rate timing, sparse zoom, dense zoom,
-    # held-out latency, RT test, latency distributions, fraction reliable (None = left
-    # out; the rest are in si/make_latency_tiling_controls.py)
-    cells = [g1[0, 2], None, g1[0, 1], g1[0, 0], None, None, None, None]
-    sparse_tornado.main(fig=fig, cells=cells, letters="edc")
-    for ax in fig.axes:  # y label on the first zoom (c), not the second (d)
+    # Panel c: vertical stim & choice sensitivity strip aligned 1:1 with panels a, b
+    ax_c = stim_choice_panel(fig, [0.852, 1 - (R_TOP + R_H) / H, 0.062, R_H / H], cut, order.size)
+    seq_rasters.label(fig, ax_c, "c", dx=-0.010, dy=0.04 * 180 / H)
+
+    # Row 1 (d, e, f): 3 spacious panels
+    g1 = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.0, 0.95], wspace=0.45,
+                          left=0.070, right=0.965, top=1 - ROW1[0] / H, bottom=1 - ROW1[1] / H)
+    # Row 2 (g, h): 2 wide high-impact latency-vs-anatomy panels
+    g2 = fig.add_gridspec(1, 2, width_ratios=[1.38, 1.0], wspace=0.30,
+                          left=0.070, right=0.965, top=1 - ROW2[0] / H, bottom=1 - ROW2[1] / H)
+
+    # sparse_tornado slot order: [0:rel, 1:matched-rate, 2:sparse zoom, 3:dense zoom, 4:held-out lat, 5:RT split, 6:lat dist, 7:frac rel]
+    cells = [None, None, None, g1[0, 0], None, g1[0, 1], None, None]
+    sparse_tornado.main(fig=fig, cells=cells, letters="de")
+    for ax in fig.axes:
         if ax.get_ylabel().startswith("Rastermap order"):
             ax.set_ylabel("")
         if ax.get_title().startswith("dense tiling, even"):
             ax.set_ylabel("Rastermap order (fit on odd trials)")
-        if ax.get_title().startswith(("dense tiling, even", "sparse tiling, even")):
-            # each trial-type segment is 72 bins = 150 ms after stimulus onset
             assert abs(ax.get_xlim()[1] - ax.get_xlim()[0] - 6 * 72) < 2, ax.get_xlim()
             L, x1 = 0.05 * seq_rasters.dmn_bwm.c_sec, ax.get_xlim()[1]
             tr = matplotlib.transforms.blended_transform_factory(ax.transData, ax.transAxes)
@@ -322,13 +444,20 @@ def main():
             ax.text(x1 - L - 4, 1.03, "50 ms", ha="right", va="center", fontsize=4.5,
                     transform=tr)
 
-    A = np.load(SEQ_DIR / "results/ari_controls.npz", allow_pickle=True)
-    ari_controls.draw_timetime(fig, g1[0, 3], A, "f")
-    pies = group_pies(fig, g2[0, :2], r)
-    for ax, letter in zip(pies, "gh"):
-        ax.text(-0.55, 1.2, letter, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
-    cortex_rate_panel(fig.add_subplot(g2[0, 2]))
-    region_rate_panel(fig.add_subplot(g2[0, 3]))
+    # Panel f: dense tiling anatomical pie
+    g1_pie = fig.add_gridspec(1, 1, left=0.735, right=0.945,
+                              top=1 - (ROW1[0] + 1.5) / H, bottom=1 - (ROW1[1] - 2.0) / H)
+    ax_f = single_pie(fig, g1_pie[0, 0], r, which="dense", title_y=1.18)
+    ax_f.text(-0.48, 1.18, "f", transform=ax_f.transAxes, fontsize=8, fontweight="bold", va="bottom")
+
+    # Row 2: g = within-region IQR ribbon (spacious!), h = 3-bar latency predictability
+    sys.path.insert(0, str(HERE / "si"))
+    import region_latency_order as RLO  # noqa: E402
+    rlo_res, rlo_reg20, rlo_meta = RLO.load_cached()
+    rlo_colors = RLO.beryl_colors(rlo_reg20["region"].to_numpy())
+    RLO.draw_panel_c(fig.add_subplot(g2[0, 0]), rlo_reg20, rlo_meta, rlo_colors,
+                     letter="g", compact=True, lx=-0.13)
+    RLO.draw_panel_a(fig.add_subplot(g2[0, 1]), rlo_res, letter="h", compact=True, lx=-0.18)
 
     save(fig, HERE / "latency_tiling")
 

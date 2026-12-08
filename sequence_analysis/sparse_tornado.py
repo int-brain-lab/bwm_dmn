@@ -43,7 +43,7 @@ SEL = ["stimLbLcL", "stimRbRcR"]
 EVAL = ["block_change_s", "stimLbRcL", "stimRbLcR", "mistake_s"]
 R_MIN = 0.3
 COL = {"sequence": "#1f77b4", "tornado": "#ff7f0e", "other": "0.6"}
-NAME = {"sequence": "sparse tiling", "tornado": "dense tiling", "other": "other"}
+NAME = {"sequence": "low firing rate", "tornado": "dense tiling", "other": "other"}
 MM = 1 / 25.4
 
 
@@ -230,7 +230,7 @@ def main(fig=None, cells=None, letters=None):
             k += 1
         k += 0.6
     ax.set_xticks([0, 1, 2.6, 3.6])
-    ax.set_xticklabels(["sparse\ntiling", "other,\nsame rates", "dense\ntiling", "other,\nsame rates"], fontsize=4.5)
+    ax.set_xticklabels(["low\nrate", "other,\nsame rates", "dense\ntiling", "other,\nsame rates"], fontsize=4.5)
     ax.set_ylabel("latency replication (Spearman ρ)"); ax.set_yticks([0, 0.4, 0.8])
     ax.set_title("latency replication at matched firing rate", fontsize=6)
     ax.spines[["top", "right"]].set_visible(False)
@@ -247,13 +247,16 @@ def main(fig=None, cells=None, letters=None):
         R = np.clip((X - med) / (hi - med + 1e-6), 0, 1)
         return np.where(R >= np.percentile(R, q, 1, keepdims=True), R, 0) ** gamma
 
+    Ze = np.asarray(r["concat_z"], np.float32)
+
     def raster(ax, idx, title, color):
         """Zoom of panel b: all neurons of a group (idx, in b's order: fit on odd
         trials), even trials, the six stimulus-aligned types, no row averaging."""
-        D = zoom_display(Xe[idx])
-        M = np.concatenate([D[:, seg(t)] for t in STIM6], 1)
-        ax.imshow(1 - M, cmap="gray", aspect="auto", interpolation="antialiased", vmin=0, vmax=1,
-                  rasterized=True)
+        from matplotlib.colors import PowerNorm
+        ax.set_facecolor("0.4")
+        M = np.concatenate([Ze[idx][:, seg(t)] for t in STIM6], 1)
+        ax.imshow(M, cmap="gray_r", norm=PowerNorm(gamma=0.5, vmin=0.0, vmax=1.5),
+                  aspect="auto", interpolation="antialiased", alpha=0.95, rasterized=True)
         for b in range(1, len(STIM6)):
             ax.axvline(72 * b - 0.5, color="0.5", lw=0.3, ls=":")
         ax.set_xticks([72 * b + 36 for b in range(len(STIM6))], STIM6_LAB, rotation=40, fontsize=4.3)
@@ -274,7 +277,7 @@ def main(fig=None, cells=None, letters=None):
         sec.set_ylabel("Rastermap cluster", fontsize=4.5, labelpad=1)
 
     ax = panel()
-    raster(ax, G["sparse"], f"sparse tiling, even trials\n({latency_tiling_groups.SPARSE_TEXT})", COL["sequence"])
+    raster(ax, G["sparse"], f"low firing rate, even trials\n({latency_tiling_groups.SPARSE_TEXT})", COL["sequence"])
     ax.set_ylabel("Rastermap order (fit on odd trials)")
     ax = panel()
     raster(ax, G["dense"], f"dense tiling, even trials\n({latency_tiling_groups.DENSE_TEXT})", COL["tornado"])
@@ -296,9 +299,9 @@ def main(fig=None, cells=None, letters=None):
         c = pop_ci[g]
         ax.errorbar([3 * k, 3 * k + 1], pop[g], yerr=[np.array(pop[g]) - c[:, 0], c[:, 1] - np.array(pop[g])],
                     fmt="none", ecolor="k", elinewidth=0.6, capsize=1.5)
-    ax.set_xticks([0, 1, 3, 4], ["sparse\nstim", "sparse\nmove", "dense\nstim", "dense\nmove"], fontsize=4.5)
-    ax.set_ylabel("fast vs slow RT pattern correlation")
-    ax.set_title("aligned to stimulus or movement?", fontsize=6)
+    ax.set_xticks([0, 1, 3, 4], ["low\nstim", "low\nmove", "dense\nstim", "dense\nmove"], fontsize=4.2)
+    ax.set_ylabel("fast vs slow RT corr.", fontsize=5.0, labelpad=1.5)
+    ax.set_title("stimulus- or movement-locked?", fontsize=5.2, pad=3.5)
     ax.spines[["top", "right"]].set_visible(False)
 
     ax = panel()

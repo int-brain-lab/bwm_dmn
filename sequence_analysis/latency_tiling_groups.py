@@ -18,9 +18,9 @@ import os
 import numpy as np
 
 ROOT = Path(os.environ.get("DMN_DATA", Path.home() / "dmn"))
-SPARSE = [*range(0, 8), *range(44, 55), *range(61, 70)]
+SPARSE = [*range(0, 4), *range(5, 8), *range(44, 50), *range(51, 55), *range(61, 63), *range(64, 70)]
 DENSE = list(range(21, 29))
-SPARSE_TEXT = "clusters 0–7, 44–54, 61–69"
+SPARSE_TEXT = "clusters 0–3, 5–7, 44–49, 51–54, 61–62, 64–69"
 DENSE_TEXT = "clusters 21–28"
 
 

@@ -48,7 +48,9 @@ if [[ "${1:-}" == "--figures" ]]; then
   run fig_response_correlations/si/neuron_correlation kmeans_order.py             # a, b: 100 k-means clusters (order)
   run fig_response_correlations/si/neuron_correlation compute_xcorr.py            # a, b
   run fig_response_correlations/si/neuron_correlation compute_cluster_means.py    # a
-  run fig_response_correlations/si/neuron_correlation pick_window.py              # b
+  run fig_response_correlations/si/neuron_correlation compute_gauss_cov_matched.py # b, c
+  run fig_response_correlations/si/neuron_correlation compute_corr_vs_anatomy.py  # g inset
+  run fig_response_correlations/si/neuron_correlation pick_window.py              # legacy b
   run fig_response_correlations/si/neuron_correlation group_anatomy.py            # Discussion numbers
   run fig_response_correlations/si/mixed_selectivity selectivity_test.py          # c-e, top 10 PCs
   run fig_response_correlations/si/mixed_selectivity extra_nulls.py
@@ -60,27 +62,30 @@ if [[ "${1:-}" == "--figures" ]]; then
   run fig_response_correlations/si/mixed_selectivity knn_sweep.py                 # Methods numbers
   run fig_response_correlations/si/mixed_selectivity/si_figure make_response_correlations.py
   # Fig. 5
+  run sequence_analysis stim_choice_sensitivity.py                                # Fig. 5c
+  run fig_latency_tiling/si region_latency_order.py                               # Fig. 5g-h, S7k
   run fig_latency_tiling make_latency_tiling.py
-  # SI
-  run fig_latency_tiling/si make_latency_tiling_controls.py                       # S1
-  run lorenzo/manuscript_comparison_figure compose_si_lorenzo_native.py           # S2
+  # SI (S1 static; S2, S5, S7 + Fig. 4 assembled by build_4_drafts.py)
+  run fig_latency_tiling/si make_latency_tiling_controls.py                       # S7
+  run lorenzo/manuscript_comparison_figure compose_si_lorenzo_native.py           # S6
   have wheel_movement_onset_review/results/trial_metrics.pqt || \
     run wheel_movement_onset_review analyze_wheel_movement_onset.py
   run wheel_movement_onset_review make_panel_overlap.py                           # S3
   run fig_si/k_robustness compute_k_robustness.py
   run fig_si/k_robustness make_regional_cluster_composition.py                    # S4
-  run fig_response_correlations/si make_specialization_metrics.py                 # S5
-  run fig_si cortical_subcortical_composition.py                                  # S6
+  run fig_response_correlations/si make_specialization_metrics.py                 # S2
+  run fig_si cortical_subcortical_composition.py                                  # S5
+  run fig_response_correlations/si/mixed_selectivity/si_figure build_4_drafts.py  # Fig. 4, S2, S5, S7
   cp "$REPO/fig_response_types/functional_response_structure_printer.pdf" "$FIG/functional_response_structure.pdf"
   cp "$REPO/fig_anatomy/anatomy_function_correspondence_printer.pdf" "$FIG/anatomy_function_correspondence.pdf"
-  cp "$REPO/fig_response_correlations/si/mixed_selectivity/si_figure/response_correlations.pdf" "$FIG/response_correlations.pdf"
+  cp "$REPO/fig_response_correlations/si/mixed_selectivity/si_figure/response_correlations_draft_v2.pdf" "$FIG/response_correlations.pdf"
   cp "$REPO/fig_latency_tiling/latency_tiling_printer.pdf" "$FIG/latency_tiling.pdf"
-  cp "$REPO/fig_latency_tiling/si/latency_tiling_controls_printer.pdf" "$FIG/latency_tiling_controls.pdf"
+  cp "$REPO/fig_latency_tiling/si/latency_tiling_controls_draft_no_h_printer.pdf" "$FIG/latency_tiling_controls.pdf"
   cp "$REPO/figs/si_lorenzo_panels.pdf" "$FIG/rrr_peth_selectivity_comparison.pdf"
   cp "$REPO/wheel_movement_onset_review/results/movement_onset_subthreshold_wheel.pdf" "$FIG/movement_onset_subthreshold_wheel.pdf"
   cp "$REPO/fig_si/k_robustness/regional_cluster_composition.pdf" "$FIG/regional_cluster_composition.pdf"
-  cp "$REPO/fig_response_correlations/si/specialization_metric_comparison.pdf" "$FIG/specialization_metric_comparison.pdf"
-  cp "$REPO/fig_si/cortical_subcortical_composition.pdf" "$FIG/cortical_subcortical_composition.pdf"
+  cp "$REPO/fig_response_correlations/si/specialization_metric_comparison_draft_abc.pdf" "$FIG/specialization_metric_comparison.pdf"
+  cp "$REPO/fig_si/cortical_subcortical_composition_draft_5p.pdf" "$FIG/cortical_subcortical_composition.pdf"
 fi
 
 # tectonic (XeTeX) cannot find "Latin Modern Mono" by name; compile a copy whose
