@@ -14,7 +14,6 @@ fig_*/**/*_values.txt
 fig_*/**/*.log
 fig_*/**/*.aux
 fig_response_types/panel_e_selection.csv
-report/main.pdf
 
 # sequence_analysis outputs and caches (rebuilt by its scripts)
 sequence_analysis/cache/
