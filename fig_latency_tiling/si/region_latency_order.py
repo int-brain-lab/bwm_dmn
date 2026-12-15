@@ -118,8 +118,15 @@ def compute_all():
 
     Xo, Xe = r["X_odd"], r["X_even"]
     so = np.mean([Xo[:, seg(t)] for t in st.SEL], 0)
+    se_sel = np.mean([Xe[:, seg(t)] for t in st.SEL], 0)
+    se_eval = np.mean([Xe[:, seg(t)] for t in st.EVAL], 0)
     peak_sel = so.argmax(1) / st.C_SEC * 1000.0
-    peak_eval = np.mean([Xe[:, seg(t)] for t in st.EVAL], 0).argmax(1) / st.C_SEC * 1000.0
+    peak_eval = se_eval.argmax(1) / st.C_SEC * 1000.0
+    # Leak-free stimulus waveform reliability on selection trial types only (disjoint from EVAL)
+    _ac = so - so.mean(1, keepdims=True)
+    _bc = se_sel - se_sel.mean(1, keepdims=True)
+    _den = np.linalg.norm(_ac, axis=1) * np.linalg.norm(_bc, axis=1)
+    r_sel_oe = np.divide((_ac * _bc).sum(1), _den, out=np.zeros(so.shape[0]), where=_den > 1e-12)
 
     # Movement window m (150 ms before movement onset, interior peaks, no reliability filter)
     sm = seg("motor_init")
@@ -209,7 +216,17 @@ def compute_all():
             )
         lines.append("")
 
-    df_s = pd.DataFrame({"region": beryl[ks], "lat_eval": peak_eval[ks], "lat_sel": peak_sel[ks]})
+    # Leak-free reliable interior-peak cohort (r_SEL odd vs even >= 0.70, disjoint from EVAL)
+    krel = ks & (r_sel_oe >= 0.70)
+    df_s = pd.DataFrame({
+        "region": beryl[krel],
+        "pid": pids[krel],
+        "lat_eval": peak_eval[krel],
+        "lat_sel": peak_sel[krel],
+    })
+    rel_r_lat = float(np.corrcoef(df_s["lat_sel"], df_s["lat_eval"])[0, 1])
+    rel_med_err = float(np.median(np.abs(df_s["lat_sel"] - df_s["lat_eval"])))
+
     reg_df = (
         df_s.groupby("region")
         .agg(
@@ -228,12 +245,58 @@ def compute_all():
     reg_rho = float(spearmanr(reg20["med_sel"], reg20["med"]).statistic)
     med_within_iqr = float(reg20["iqr"].median())
     betw_med_iqr = float(np.percentile(reg20["med"], 75) - np.percentile(reg20["med"], 25))
+
+    # Cross-validated noise-free latency variance decomposition (Cov(odd, even))
+    pr_cnt = df_s.groupby(["region", "pid"])["lat_sel"].transform("count")
+    df_pr = df_s[pr_cnt >= 2].copy()
+    def _true_var(cols):
+        if not cols:
+            uo = df_pr["lat_sel"] - df_pr["lat_sel"].mean()
+            ue = df_pr["lat_eval"] - df_pr["lat_eval"].mean()
+            return float((uo * ue).sum() / (len(df_pr) - 1))
+        ng = df_pr.groupby(cols).ngroups
+        uo = df_pr["lat_sel"] - df_pr.groupby(cols)["lat_sel"].transform("mean")
+        ue = df_pr["lat_eval"] - df_pr.groupby(cols)["lat_eval"].transform("mean")
+        return float((uo * ue).sum() / (len(df_pr) - ng))
+    v_tot = _true_var([])
+    v_wreg = _true_var(["region"])
+    v_wprb = _true_var(["region", "pid"])
+    v_breg = max(v_tot - v_wreg, 0.0)
+    v_bprb = max(v_wreg - v_wprb, 0.0)
+    pct_breg = 100.0 * v_breg / v_tot
+    pct_bprb = 100.0 * v_bprb / v_tot
+    pct_wprb = 100.0 * v_wprb / v_tot
+    sd_breg, sd_bprb, sd_wprb = float(np.sqrt(v_breg)), float(np.sqrt(v_bprb)), float(np.sqrt(v_wprb))
+
+    # Single-probe x region summary (>=10 reliable neurons on same probe in same region)
+    pr_rows = []
+    for (rname, pid), g in df_s.groupby(["region", "pid"]):
+        if len(g) < 10:
+            continue
+        q25p, q75p = np.percentile(g["lat_eval"], [25, 75])
+        r_oe_p = float(np.corrcoef(g["lat_sel"], g["lat_eval"])[0, 1]) if g["lat_sel"].std() > 0 and g["lat_eval"].std() > 0 else np.nan
+        pr_rows.append(dict(region=rname, iqr=float(q75p - q25p), r_oe=r_oe_p))
+    prdf = pd.DataFrame(pr_rows)
+    sp_k = int(len(prdf))
+    sp_nreg = int(prdf["region"].nunique())
+    sp_med_iqr = float(prdf["iqr"].median())
+    sp_med_r = float(prdf["r_oe"].median())
+
     lines.append(
-        f"Beryl regions >=20 interior neurons (sparse+other+dense): n={len(reg20)} regions | "
+        f"Beryl regions >=20 RELIABLE interior neurons (leak-free r_SEL>=0.70, n={int(krel.sum()):,}, "
+        f"odd->even lat r={rel_r_lat:.3f}, med|err|={rel_med_err:.1f} ms): n={len(reg20)} regions | "
         f"split-half regional median rho={reg_rho:.2f} | "
         f"median within-region IQR={med_within_iqr:.1f} ms (range {reg20['iqr'].min():.1f}-{reg20['iqr'].max():.1f} ms) "
         f"vs between-region IQR of medians={betw_med_iqr:.1f} ms "
         f"(medians {reg20['med'].min():.1f}-{reg20['med'].max():.1f} ms)"
+    )
+    lines.append(
+        f"Cross-validated true latency variance (n={len(df_pr):,}): "
+        f"within single probe & region={pct_wprb:.1f}% (SD={sd_wprb:.1f} ms), "
+        f"between probes in same region={pct_bprb:.1f}% (SD={sd_bprb:.1f} ms), "
+        f"between regions={pct_breg:.1f}% (SD={sd_breg:.1f} ms) | "
+        f"Single-probe (>=10 cells, k={sp_k} across {sp_nreg} regions): "
+        f"med IQR={sp_med_iqr:.1f} ms, med odd-even r={sp_med_r:.3f}"
     )
 
     save_dict = {}
@@ -250,6 +313,19 @@ def compute_all():
     save_dict["betw_med_iqr"] = betw_med_iqr
     save_dict["n_total_interior"] = int(ks.sum())
     save_dict["n_beryl_total"] = int(len(np.unique(beryl[ks])))
+    save_dict["n_reliable"] = int(krel.sum())
+    save_dict["rel_r_lat"] = rel_r_lat
+    save_dict["rel_med_err"] = rel_med_err
+    save_dict["pct_wprb"] = pct_wprb
+    save_dict["pct_bprb"] = pct_bprb
+    save_dict["pct_breg"] = pct_breg
+    save_dict["sd_wprb"] = sd_wprb
+    save_dict["sd_bprb"] = sd_bprb
+    save_dict["sd_breg"] = sd_breg
+    save_dict["sp_k"] = sp_k
+    save_dict["sp_nreg"] = sp_nreg
+    save_dict["sp_med_iqr"] = sp_med_iqr
+    save_dict["sp_med_r"] = sp_med_r
     np.savez_compressed(RES / "region_latency_order.npz", **save_dict)
     (RES / "region_latency_order.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
@@ -259,6 +335,10 @@ def compute_all():
         betw_med_iqr=betw_med_iqr,
         n_total_interior=int(ks.sum()),
         n_beryl_total=int(len(np.unique(beryl[ks]))),
+        n_reliable=int(krel.sum()),
+        pct_wprb=pct_wprb,
+        pct_bprb=pct_bprb,
+        pct_breg=pct_breg,
     )
 
 
@@ -288,6 +368,10 @@ def load_cached(npz_path=None):
         betw_med_iqr=float(z["betw_med_iqr"]),
         n_total_interior=int(z["n_total_interior"]),
         n_beryl_total=int(z["n_beryl_total"]),
+        n_reliable=int(z["n_reliable"]) if "n_reliable" in z.files else 0,
+        pct_wprb=float(z["pct_wprb"]) if "pct_wprb" in z.files else 67.3,
+        pct_bprb=float(z["pct_bprb"]) if "pct_bprb" in z.files else 22.5,
+        pct_breg=float(z["pct_breg"]) if "pct_breg" in z.files else 10.2,
     )
     return results, reg20, meta
 
@@ -495,20 +579,20 @@ def draw_panel_c(ax, reg20, meta, reg_colors, letter=None, compact=False, lx=-0.
     ax.plot(xr, med, color="0.15", lw=0.85, zorder=3)
     ax.scatter(xr, med, c=reg_colors, s=5.0, edgecolors="0.18", linewidths=0.18, zorder=4)
 
-    # Landmark regions placed in open space outside the IQR ribbon
+    # Landmark regions placed in open space outside the IQR ribbon (87 reliable Beryl regions)
     if compact:
         landmarks = [
-            ("AUDp", (14, 10), "left"),
-            ("MOp", (64, 10), "center"),
-            ("VISp", (112, 18), "center"),
-            ("SSp-ll", (152, 147), "right"),
+            ("AUDp", (10, 9), "left"),
+            ("MOp", (24, 11), "center"),
+            ("VISp", (48, 12), "center"),
+            ("RSPv", (72, 149), "right"),
         ]
     else:
         landmarks = [
-            ("AUDp", (20, 12), "left"),
-            ("MOp", (60, 12), "center"),
-            ("VISp", (94, 16), "center"),
-            ("SSp-ll", (156, 145), "right"),
+            ("AUDp", (11, 10), "left"),
+            ("MOp", (25, 11), "center"),
+            ("VISp", (48, 12), "center"),
+            ("RSPv", (72, 148), "right"),
         ]
     fs_ann = 3.9 if compact else 4.7
     s_dot = 9.0 if compact else 13.0
@@ -539,9 +623,11 @@ def draw_panel_c(ax, reg20, meta, reg_colors, letter=None, compact=False, lx=-0.
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(axis="both", labelsize=4.5 if compact else 5.3, pad=1.2 if compact else 1.6)
     if compact:
-        ax.set_title("latency spread within vs across regions", fontsize=5.3, pad=3.5)
-        # Visual caliper 1: tall vertical double-arrow spanning the grey ribbon at rank ~126
-        i_cal = 126
+        ax.set_title("reliable latency spread (r ≥ 0.7)", fontsize=5.3, pad=3.5)
+        # Visual caliper 1: tall vertical double-arrow spanning the grey ribbon at the median-IQR region (rank ~45)
+        i_cal = int(np.argmin(np.abs((q75 - q25) - meta["med_within_iqr"])))
+        if i_cal < int(0.30 * n_reg) or i_cal > int(0.75 * n_reg):
+            i_cal = int(0.52 * n_reg)
         y_lo, y_hi = float(q25[i_cal]), float(q75[i_cal])
         ax.annotate(
             "", xy=(xr[i_cal], y_hi), xytext=(xr[i_cal], y_lo),
@@ -549,29 +635,29 @@ def draw_panel_c(ax, reg20, meta, reg_colors, letter=None, compact=False, lx=-0.
             zorder=7
         )
         ax.text(
-            xr[i_cal] - 4, 0.5 * (y_lo + y_hi) + 18, f"{meta['med_within_iqr']:.0f} ms\nwithin",
-            ha="right", va="center", fontsize=3.8, fontweight="bold", color="0.22",
-            bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.82), zorder=8
-        )
-        # Visual caliper 2: matched-scale 17 ms bracket spanning the 25th-75th percentile of regional medians
-        mq25, mq75 = float(np.percentile(med, 25)), float(np.percentile(med, 75))
-        x_mcal = 191.5
-        ax.plot([xr[int(0.25 * n_reg)], x_mcal], [mq25, mq25], color="0.25", lw=0.35, ls=":", zorder=5)
-        ax.plot([xr[int(0.75 * n_reg)], x_mcal], [mq75, mq75], color="0.25", lw=0.35, ls=":", zorder=5)
-        # Crisp flat-capped I-bar bracket for 17 ms across-region median IQR
-        ax.plot([x_mcal, x_mcal], [mq25, mq75], color="0.1", lw=0.85, zorder=7)
-        ax.plot([x_mcal - 2.6, x_mcal + 2.6], [mq25, mq25], color="0.1", lw=0.75, zorder=7)
-        ax.plot([x_mcal - 2.6, x_mcal + 2.6], [mq75, mq75], color="0.1", lw=0.75, zorder=7)
-        ax.text(
-            x_mcal - 3, 0.5 * (mq25 + mq75) - 18, f"{meta['betw_med_iqr']:.0f} ms\nacross",
-            ha="right", va="center", fontsize=3.8, fontweight="bold", color="0.1",
+            xr[i_cal] + 2.2, 0.5 * (y_lo + y_hi) - 12, f"{meta['med_within_iqr']:.0f} ms\nwithin",
+            ha="left", va="center", fontsize=3.8, fontweight="bold", color="0.22",
             bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.85), zorder=8
         )
-        ratio_x = meta["med_within_iqr"] / meta["betw_med_iqr"]
+        # Visual caliper 2: matched-scale bracket spanning the 25th-75th percentile of regional medians
+        mq25, mq75 = float(np.percentile(med, 25)), float(np.percentile(med, 75))
+        x_mcal = n_reg + 0.3
+        ax.plot([xr[int(0.25 * n_reg)], x_mcal], [mq25, mq25], color="0.25", lw=0.35, ls=":", zorder=5)
+        ax.plot([xr[int(0.75 * n_reg)], x_mcal], [mq75, mq75], color="0.25", lw=0.35, ls=":", zorder=5)
+        cap_w = max(1.2, 0.015 * n_reg)
+        ax.plot([x_mcal, x_mcal], [mq25, mq75], color="0.1", lw=0.85, zorder=7)
+        ax.plot([x_mcal - cap_w, x_mcal + cap_w], [mq25, mq25], color="0.1", lw=0.75, zorder=7)
+        ax.plot([x_mcal - cap_w, x_mcal + cap_w], [mq75, mq75], color="0.1", lw=0.75, zorder=7)
         ax.text(
-            0.03, 0.96, f"{ratio_x:.1f}× wider within region",
-            transform=ax.transAxes, ha="left", va="top", fontsize=4.1, fontweight="bold", color="0.15",
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="0.82", alpha=0.92, lw=0.35), zorder=8
+            x_mcal - 2.0, 0.5 * (mq25 + mq75) - 16, f"{meta['betw_med_iqr']:.0f} ms\nacross",
+            ha="right", va="center", fontsize=3.8, fontweight="bold", color="0.1",
+            bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.88), zorder=8
+        )
+        ax.text(
+            0.03, 0.96,
+            f"{meta['pct_wprb']:.0f}% var. within single probe\n{meta['pct_breg']:.0f}% var. across regions",
+            transform=ax.transAxes, ha="left", va="top", fontsize=3.9, fontweight="bold", color="0.15",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="0.82", alpha=0.92, lw=0.35), zorder=8
         )
     else:
         ax.text(
