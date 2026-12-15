@@ -111,6 +111,8 @@ def main():
     np.savez(HERE / "regional_diversity_fullspace_data.npz", regions=regions, reg=reg,
              reg_n=reg_n.cpu().numpy(), km=km, km_n=km_n.cpu().numpy(), rand_means=rm,
              total_sd=total_sd)
+    np.savez(HERE / "regional_diversity_fullspace_rand.npz",
+             rand=rand.astype(np.float32), n_perm=np.int64(N_PERM))
 
     mpl.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans"],
                          "font.size": 5.5, "pdf.fonttype": 42, "axes.linewidth": 0.6})
