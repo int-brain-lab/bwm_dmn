@@ -6161,6 +6161,8 @@ def get_dec_bwm(nscores=3):
     """        
             
     dec_pth = DMN_BASE / 'bwm_decoding'
+    if not dec_pth.exists():
+        dec_pth = Path(__file__).resolve().parent / 'bwm_decoding'
     varis = ['stimside', 'choice', 'feedback', 'wheel-speed', 'wheel-velocity']
 
     res = {}

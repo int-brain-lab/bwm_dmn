@@ -40,13 +40,15 @@ DELTA = 0.015
 
 
 COMPACT = Path(os.environ.get("DMN_DATA", Path.home() / "dmn")) / "rrr_selectivity_rank5_l275.npz"
+COMPACT_REPO = Path(__file__).resolve().parents[3] / "rrr_selectivity_rank5_l275.npz"
 
 
 def load_rrr():
-    """Per-neuron RRR selectivity. Uses the compact export (export_rrr_selectivity.py; part of
+    """Per-neuron RRR selectivity. Uses the compact export (included in the repository and
     the intermediate data release) when present, otherwise the full model file."""
-    if COMPACT.exists():
-        with np.load(COMPACT, allow_pickle=False) as z:
+    compact = COMPACT if COMPACT.exists() else COMPACT_REPO
+    if compact.exists():
+        with np.load(compact, allow_pickle=False) as z:
             return dict(abs=z["abs"], signed=z["signed"], sess=z["sess"], acronym=z["acronym"].astype(str),
                         n_all=int(z["n_all"]), n_sessions=int(z["n_sessions"]))
     return load_rrr_full()

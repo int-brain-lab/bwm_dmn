@@ -47,20 +47,20 @@ Every figure folder writes its own caches to its `cache/` (with the inputs
 above symlinked in), and `sequence_analysis/` to `sequence_analysis/cache/` and
 `results/`.
 
-## 3. External inputs (not downloadable by the code)
+## 3. Small external inputs (included in the repository)
 
-- `bwm_decoding/{stimside,choice,feedback,wheel-speed,wheel-velocity}_stage2.pqt`:
+- `bwm_decoding/{stimside,choice,feedback,wheel-speed,wheel-velocity}_stage2.pqt` (~540 KB):
   Brain-Wide Map decoding results (International Brain Laboratory, 2025), read
   by `dmn_bwm.get_dec_bwm` for the decoding-based specialization (Fig. 3h, j).
-  Copy them from the BWM paper's released data.
+  Included directly in the repository (found automatically if not in `$DMN_DATA`).
 - The Harris et al. (2019) cortico-thalamic hierarchy is included in the code
   (`dmn_bwm.harris_hierarchy`, `fig_anatomy/regenerate_from_data.py`).
-- The reduced-rank regression (RRR) fit of Posani et al. for Fig. S6 and the
-  task-variable half of Fig. 4f (`fig_response_correlations/si/mixed_selectivity/rrr_epairs.py`):
-  `$DMN_DATA/lorenzo/sillouette_score/reproduction_audit/RRRGD_rank5_l275_full.pt`,
-  `rank5_l275_cv_r2.npz` and the per-session features in
-  `$DMN_DATA/lorenzo/brainwide-RRR-encoding-model/trained_RRR_model_paper178/session_features/`,
-  fitted with the authors' code (Methods, Reduced-rank regression). Fig. S6 is included as a PDF.
+- `rrr_selectivity_rank5_l275.npz` (~4.6 MB): compact per-neuron reduced-rank regression (RRR)
+  selectivity of Posani et al. for the task-variable half of Fig. 4f
+  (`fig_response_correlations/si/mixed_selectivity/rrr_epairs.py`), included directly in the
+  repository (found automatically if not in `$DMN_DATA`). Full recomputation of the RRR model
+  itself uses the authors' code and session features (see `lorenzo/manuscript_comparison_figure/README.md`);
+  Fig. S6 rebuilds from its saved tables tracked in the repository.
 - Fig. 3d,e use, by default, point-cloud images extracted from the earlier published
   figure (`fig_anatomy/source_alternate_*.jpg`); `--pointclouds data` renders them from the data.
 - Fig. S1 (anatomical hierarchy) is static. `FIGURES.md` lists the script of every other figure.

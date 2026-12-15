@@ -41,8 +41,11 @@ dec_vars = ['stimside', 'choice', 'feedback', 'wheel-speed', 'wheel-velocity']
 dec_labels = ['Stimulus side', 'Choice', 'Feedback', 'Wheel speed',
               'Wheel velocity']
 dec_raw = np.full((len(ordered), len(dec_vars)), np.nan)
+DEC_DIR = DATA / 'bwm_decoding'
+if not DEC_DIR.exists():
+    DEC_DIR = OUT.parent / 'bwm_decoding'
 for j, vari in enumerate(dec_vars):
-    d = pd.read_parquet(DATA / 'bwm_decoding' / f'{vari}_stage2.pqt')
+    d = pd.read_parquet(DEC_DIR / f'{vari}_stage2.pqt')
     d = d.dropna(subset=['score', 'region'])
     valid = d.groupby('region').score.count()
     valid = valid[valid >= 3].index

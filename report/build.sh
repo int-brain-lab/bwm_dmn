@@ -29,6 +29,7 @@ if [[ "${1:-}" == "--figures" ]]; then
   run fig_si latency_hierarchy_analysis.py
   have sequence_analysis/results/rastermap_upsample10.npz || run sequence_analysis preview_upsample.py
   have sequence_analysis/results/neurons.csv sequence_analysis/results/peths.npz || run sequence_analysis rt_split_latency.py
+  run sequence_analysis ari_controls.py
   run sequence_analysis degrade_tornado.py
   have fig_task_intro/cache/event_timing.npy || run fig_task_intro compute_event_timing.py
   # Fig. 1

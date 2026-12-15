@@ -32,9 +32,11 @@ report/build.sh                  # only compile, with the figure PDFs in report/
   515 insertions in `insertions.csv`; hours), `02_stacks.py` (all-trial and odd/even CV
   stacks with the canonical Rastermap fit), `03_caches.py` (25-cluster k-means,
   region/cluster counts), `check_stacks.py` (neuron counts etc. against the published build).
-- Inputs the code cannot download (BWM decoding tables, the RRR fit for Fig. S6 and
-  Fig. 4f) are listed in `DATA_REQUIREMENTS.md`; all of them, in compact form, are in the
-  intermediate data release (`pipeline/install_intermediate.py`, ~2.8 GB, checksummed).
+- Small external inputs (`bwm_decoding/*_stage2.pqt` and `rrr_selectivity_rank5_l275.npz`,
+  for Fig. 3h,j and Fig. 4f; see `DATA_REQUIREMENTS.md`) are included directly in the
+  repository, so `pipeline/run_all.sh` can rebuild the entire manuscript from public IBL data
+  with no manual file downloads. An optional intermediate data release (~2.8 GB,
+  `pipeline/install_intermediate.py`) skips the raw ONE download and stack build.
 
 ## Layout
 
