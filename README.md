@@ -6,7 +6,8 @@ Concise code and manuscript repository to reproduce:
 > latency tiling broadly dispersed across brain regions: a brain-wide Neuropixels study*.
 > Earlier bioRxiv versions: *Broadcast, structured, and sequence-dominated: brain-wide
 > computation at cellular resolution in mice*
-> ([10.1101/2025.07.30.667641](https://www.biorxiv.org/content/10.1101/2025.07.30.667641v2)).
+> ([10.1101/2025.07.30.667641](https://www.biorxiv.org/content/10.1101/2025.07.30.667641v2);
+> archived v1 and v2 PDFs in `report/old_manuscript_versions/`).
 
 The latest compiled manuscript PDF is in [`report/main.pdf`](report/main.pdf).
 
