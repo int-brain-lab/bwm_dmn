@@ -20,6 +20,8 @@ without re-running the 2,000-shuffle single-trial pipeline.
    - `seq_heldout_popac.py --nb 100` → `heldout_popac.json`
    - `seq_heldout_lowrate.py` → `heldout_lowrate.json`
    - `seq_heldout_cosmos_rate.py` → `heldout_cosmos_rate.json`
+   - `seq_heldout_consistent_cosmos.py --cache heldout_tiling_cache.npz` → `heldout_consistent_cosmos.json`
+     (runs without `--cache` from the bundled unit list `heldout_consistent_units.npz`)
    - `fig_sparse_dense_summary.py` → `fig_extra.json`
    - `fig_heldout_schematic.py` → `heldout_schematic_example.npz`
    - `fig_thinning_schematic.py` → `thinning_schematic_example.npz`
