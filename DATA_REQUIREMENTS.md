@@ -4,6 +4,7 @@
 ~2.8 GB release (data stacks, shared caches, BWM decoding tables, the compact RRR selectivity
 `rrr_selectivity_rank5_l275.npz`, and the outputs of the few steps that need raw IBL data:
 reaction-time split, wheel analysis, Fig. 1 event timing; plus the Fig. 5 Rastermap order).
+Download: <https://drive.google.com/drive/folders/1ZZyRx_j2f1ltPZX_RWSiwpO07rrlIgCZ>.
 Install it with `python pipeline/install_intermediate.py /path/to/release` (checks SHA-256 sums),
 then run `pipeline/run_all.sh --from 3`. Everything else below is what the full pipeline builds
 from the public IBL data.

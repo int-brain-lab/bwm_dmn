@@ -23,7 +23,9 @@ conda env create -f environment.yml && conda activate bwm_dmn
 export DMN_DATA=~/dmn            # data, stacks and caches (default ~/dmn)
 pipeline/run_all.sh              # download -> stacks -> caches -> check -> figures -> report/main.pdf
 pipeline/run_all.sh --from 5     # only figures + manuscript, from existing stacks
-# without the raw data: install the intermediate data release, then build from step 3
+# without the raw data: download the intermediate data release (~2.8 GB) from
+# https://drive.google.com/drive/folders/1ZZyRx_j2f1ltPZX_RWSiwpO07rrlIgCZ
+# install it, then build from step 3
 python pipeline/install_intermediate.py /path/to/release && pipeline/run_all.sh --from 3
 report/build.sh                  # only compile, with the figure PDFs in report/figures
 ```
