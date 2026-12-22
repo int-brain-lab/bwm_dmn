@@ -11,6 +11,7 @@ fig_*/**/*.jpg
 fig_*/**/*.npz
 fig_*/**/*.npy
 fig_*/**/*_values.txt
+fig_latency_tiling/si/region_latency_order.txt
 fig_*/**/*.log
 fig_*/**/*.aux
 fig_response_types/panel_e_selection.csv

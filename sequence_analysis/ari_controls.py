@@ -167,7 +167,7 @@ def draw_timetime(fig, spec, D, letter):
             if i == 0:
                 ax.set_title(f"{kind} type", fontsize=5, pad=2)
             if j == 0:
-                ax.set_ylabel(f"{'low-rate' if g == 'sparse' else g}\nodd (ms)", fontsize=5, color=COL[g], labelpad=0)
+                ax.set_ylabel(f"{g}\nodd (ms)", fontsize=5, color=COL[g], labelpad=0)
             if i == 1:
                 ax.set_xlabel("even (ms)", fontsize=5, labelpad=0)
             if i == 0 and j == 0:

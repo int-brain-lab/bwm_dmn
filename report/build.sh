@@ -27,10 +27,7 @@ if [[ "${1:-}" == "--figures" ]]; then
   # analyses that feed several figures
   run fig_si cortex_rate_analysis.py
   run fig_si latency_hierarchy_analysis.py
-  have sequence_analysis/results/rastermap_upsample10.npz || run sequence_analysis preview_upsample.py
-  have sequence_analysis/results/neurons.csv sequence_analysis/results/peths.npz || run sequence_analysis rt_split_latency.py
   run sequence_analysis ari_controls.py
-  run sequence_analysis degrade_tornado.py
   have fig_task_intro/cache/event_timing.npy || run fig_task_intro compute_event_timing.py
   # Fig. 1
   run fig_task_intro make_timeline.py
@@ -62,12 +59,12 @@ if [[ "${1:-}" == "--figures" ]]; then
   run fig_response_correlations/si/mixed_selectivity extra_panels_cd.py           # c, d
   run fig_response_correlations/si/mixed_selectivity knn_sweep.py                 # Methods numbers
   run fig_response_correlations/si/mixed_selectivity/si_figure make_response_correlations.py
-  # Fig. 5
-  run sequence_analysis stim_choice_sensitivity.py                                # Fig. 5c
-  run fig_latency_tiling/si region_latency_order.py                               # Fig. 5g-h, S7k
-  run fig_latency_tiling make_latency_tiling.py
-  # SI (S1 static; S2, S5, S7 + Fig. 4 assembled by build_4_drafts.py)
-  run fig_latency_tiling/si make_latency_tiling_controls.py                       # S7
+  # Fig. 5, Fig. S7, Fig. S8 (latency tiling, quarter-split controls, schematics & anatomy)
+  run fig_latency_tiling/si region_latency_order.py                               # Fig. 5j-k, S8k
+  run fig_latency_tiling make_latency_tiling.py                                   # Fig. 5
+  run fig_latency_tiling/si make_latency_tiling_controls.py                       # Fig. S7
+  run fig_latency_tiling/si make_latency_tiling_methods_anatomy.py                # Fig. S8
+  # Remaining SI (S1 static; S2, S5 + Fig. 4 assembled by build_4_drafts.py)
   run lorenzo/manuscript_comparison_figure compose_si_lorenzo_native.py           # S6
   have wheel_movement_onset_review/results/trial_metrics.pqt || \
     run wheel_movement_onset_review analyze_wheel_movement_onset.py
@@ -76,12 +73,13 @@ if [[ "${1:-}" == "--figures" ]]; then
   run fig_si/k_robustness make_regional_cluster_composition.py                    # S4
   run fig_response_correlations/si make_specialization_metrics.py                 # S2
   run fig_si cortical_subcortical_composition.py                                  # S5
-  run fig_response_correlations/si/mixed_selectivity/si_figure build_4_drafts.py  # Fig. 4, S2, S5, S7
+  run fig_response_correlations/si/mixed_selectivity/si_figure build_4_drafts.py  # Fig. 4, S2, S5
   cp "$REPO/fig_response_types/functional_response_structure_printer.pdf" "$FIG/functional_response_structure.pdf"
   cp "$REPO/fig_anatomy/anatomy_function_correspondence_printer.pdf" "$FIG/anatomy_function_correspondence.pdf"
   cp "$REPO/fig_response_correlations/si/mixed_selectivity/si_figure/response_correlations_draft_v2.pdf" "$FIG/response_correlations.pdf"
   cp "$REPO/fig_latency_tiling/latency_tiling_printer.pdf" "$FIG/latency_tiling.pdf"
-  cp "$REPO/fig_latency_tiling/si/latency_tiling_controls_draft_no_h_printer.pdf" "$FIG/latency_tiling_controls.pdf"
+  cp "$REPO/fig_latency_tiling/si/latency_tiling_controls_printer.pdf" "$FIG/latency_tiling_controls.pdf"
+  cp "$REPO/fig_latency_tiling/si/latency_tiling_methods_anatomy_printer.pdf" "$FIG/latency_tiling_methods_anatomy.pdf"
   cp "$REPO/figs/si_lorenzo_panels.pdf" "$FIG/rrr_peth_selectivity_comparison.pdf"
   cp "$REPO/wheel_movement_onset_review/results/movement_onset_subthreshold_wheel.pdf" "$FIG/movement_onset_subthreshold_wheel.pdf"
   cp "$REPO/fig_si/k_robustness/regional_cluster_composition.pdf" "$FIG/regional_cluster_composition.pdf"

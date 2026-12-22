@@ -43,7 +43,7 @@ SEL = ["stimLbLcL", "stimRbRcR"]
 EVAL = ["block_change_s", "stimLbRcL", "stimRbLcR", "mistake_s"]
 R_MIN = 0.3
 COL = {"sequence": "#1f77b4", "tornado": "#ff7f0e", "other": "0.6"}
-NAME = {"sequence": "low firing rate", "tornado": "dense tiling", "other": "other"}
+NAME = {"sequence": "sparse", "tornado": "dense", "other": "other"}
 MM = 1 / 25.4
 
 
@@ -139,6 +139,22 @@ def main(fig=None, cells=None, letters=None):
         rho = spearmanr(peak_sel[idx], peak_eval[idx]).statistic
         lines.append(f"reliable {g}: n={idx.size:,}, held-out peak-time rho={rho:.2f}, "
                      f"median |sel-eval| {np.median(np.abs(peak_sel[idx] - peak_eval[idx])):.0f} ms")
+
+    if embedded and all(c is None for c in cells[1:]):
+        ax = fig.add_subplot(cells[0])
+        ax.text(-0.2, 1.1, (letters or "a")[0], transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
+        hb = np.linspace(-1, 1, 51)
+        for g in ("other", "tornado", "sequence"):
+            ax.hist(rel[group == g], bins=hb, density=True, histtype="step", lw=1,
+                    color=COL[g] if g != "other" else "k", label=NAME[g])
+            ax.axvline(np.median(rel[group == g]), color=COL[g] if g != "other" else "k", lw=0.5, ls=":")
+        ax.set_xlabel("odd/even reliability (Pearson r)"); ax.set_ylabel("density")
+        ax.set_xticks([-1, 0, 1])
+        ax.set_title("reliability of each neuron", fontsize=6)
+        ax.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="none",
+                  framealpha=0.85, fontsize=4.2, handlelength=1.2, borderpad=0.2)
+        ax.spines[["top", "right"]].set_visible(False)
+        return
 
     rt = pd.read_csv(RES / "neurons.csv")[["uuid", "stim_fast", "stim_slow", "move_fast", "move_slow",
                                            "rt_fast", "rt_slow"]]
@@ -277,10 +293,10 @@ def main(fig=None, cells=None, letters=None):
         sec.set_ylabel("Rastermap cluster", fontsize=4.5, labelpad=1)
 
     ax = panel()
-    raster(ax, G["sparse"], f"low firing rate, even trials\n({latency_tiling_groups.SPARSE_TEXT})", COL["sequence"])
+    raster(ax, G["sparse"], f"sparse, even trials\n({latency_tiling_groups.SPARSE_TEXT})", COL["sequence"])
     ax.set_ylabel("Rastermap order (fit on odd trials)")
     ax = panel()
-    raster(ax, G["dense"], f"dense tiling, even trials\n({latency_tiling_groups.DENSE_TEXT})", COL["tornado"])
+    raster(ax, G["dense"], f"dense, even trials\n({latency_tiling_groups.DENSE_TEXT})", COL["tornado"])
 
     ax = panel()
     for g, idx in (("tornado", rel_tor), ("sequence", rel_seq)):
@@ -299,7 +315,7 @@ def main(fig=None, cells=None, letters=None):
         c = pop_ci[g]
         ax.errorbar([3 * k, 3 * k + 1], pop[g], yerr=[np.array(pop[g]) - c[:, 0], c[:, 1] - np.array(pop[g])],
                     fmt="none", ecolor="k", elinewidth=0.6, capsize=1.5)
-    ax.set_xticks([0, 1, 3, 4], ["low\nstim", "low\nmove", "dense\nstim", "dense\nmove"], fontsize=4.2)
+    ax.set_xticks([0, 1, 3, 4], ["sparse\nstim", "sparse\nmove", "dense\nstim", "dense\nmove"], fontsize=4.2)
     ax.set_ylabel("fast vs slow RT corr.", fontsize=5.0, labelpad=1.5)
     ax.set_title("stimulus- or movement-locked?", fontsize=5.2, pad=3.5)
     ax.spines[["top", "right"]].set_visible(False)

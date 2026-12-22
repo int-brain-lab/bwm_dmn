@@ -1,28 +1,21 @@
-# Figure 5 (Figure 3 before the 2026-10-06 section reorder): stimulus-locked latency tiling, from dense to sparse cells (draft)
+# Fig. 5 (`make_latency_tiling.py`) and Figs. S7–S8 (`si/`)
 
-```bash
-cd ~/dmn/sequence_analysis
-python rt_split_latency.py && python degrade_tornado.py   # inputs for si panels d-g
-# and ../fig_si: python cortex_rate_analysis.py   # input for panels i, j
-python ari_controls.py   # panel f, si panel a (old Fig. 3b, d/e/h/j redone)
-cd ~/dmn/fig_latency_tiling
-python make_latency_tiling.py   # latency_tiling.pdf/.png/_printer.pdf
-tectonic figure_with_caption.tex   # one A4 page: printer-compressed figure + figure_caption.tex
-python si/make_latency_tiling_controls.py   # si/latency_tiling_controls.pdf/.png/_printer.pdf
-cd si && tectonic latency_tiling_controls_with_caption.tex   # one A4 page
-```
+Scripts reproducing the temporal-tiling main and supplementary figures:
 
-Since 2026-10-12 the controls (old panels e, g, i, j, o–q) are in `si/`: Figure 5—figure
-supplement 1, panels a–g (`si/README.md`).
+- `make_latency_tiling.py` → `report/figures/latency_tiling.pdf` (**Fig. 5a–k**):
+  odd/even cross-validated Rastermap (a, b), quarter-split filter & example pair (c),
+  held-out Q1 + Q3 rasters (d), SNR-independent RT locking (e), late-peak Q1 × Q3
+  response width & gap controls (f, g), passing Beryl region fraction pies (h),
+  rate-controlled Cosmos division shares (i), 87-region reliable latency spread (j),
+  and single-neuron latency predictability across probe/region partner nulls (k).
+- `si/make_latency_tiling_controls.py` → `report/figures/latency_tiling_controls.pdf` (**Fig. S7a–h**):
+  6-type held-out rasters, chance & 25 ms temporal-coverage controls, firing-rate controls
+  for Cosmos shares, and per-type half-width gap breakdown.
+- `si/make_latency_tiling_methods_anatomy.py` → `report/figures/latency_tiling_methods_anatomy.pdf` (**Fig. S8a–k**):
+  quarter-split & spike-thinning schematics, bulk odd/even reliability, cross-validated
+  time–time correlation, full-stack Beryl pies, anatomical hierarchy comparison (stimulus
+  and movement), and full partner-null distributions.
+- `si/region_latency_order.py` → computes and caches `region_latency_order.npz` (Fig. 5j–k, Fig. S8k).
 
-| | content | source |
-|---|---|---|
-| groups | sparse cells = clusters 0–7, 44–54, 61–69 (13,275 neurons); dense tiling = clusters 21–28 (4,251); clusters of the Rastermap fit stored in the CV stack (`concat_cvTrue.npy`: `isort`, `rm_labels`; Methods parameters, `grid_upsample=0`, fit on odd trials), contiguous blocks numbered along the order (since 2026-10-12; before: a separate `grid_upsample=10` fit with row-span clusters) | `../sequence_analysis/latency_tiling_groups.py` |
-| a, b | Rastermap fit on odd trials (the stack's fit, `grid_upsample=0`); a odd (train), b even (test), same order; cluster boundaries, every 5th cluster number, group bars. Display: per neuron (x − median)/(99th pct − median) in [0, 1], values below the neuron's 80th percentile white, gamma 0.5 | `make_latency_tiling.py` |
-| c, d, e | dense / sparse cells (even trials); reliability on the two concordant stimulus types | `../sequence_analysis/sparse_tornado.py` |
-| f | cross-validated time–time correlation (odd bin × even bin), within and across trial types, dense vs sparse | `../sequence_analysis/ari_controls.py` |
-| g, h | Beryl pies as Fig. 3f (count in group / count in stack, regions ≥ 50 neurons, canonical order, 10 largest labelled) | `make_latency_tiling.py` (`group_pies`) |
-| i | Rastermap clusters of a: cortical fraction vs median rate (sparse / dense clusters coloured, top-left cluster 68 annotated); same as Fig. S11f | `../fig_si/cortex_rate_analysis.py`, drawn by `make_latency_tiling.py` (`cortex_rate_panel`) |
-| j | Beryl regions (≥ 20 neurons): median firing rate vs number of neurons, Beryl colours (moved from Fig. S11) | `../fig_si/cortex_rate_analysis.py`, drawn by `make_latency_tiling.py` (`region_rate_panel`) |
-
-Interpretation and caveats: `../sequence_analysis/SUMMARY.md`.
+All three figure scripts read the bundled compact outputs in `../sequence_analysis/heldout_results/`
+plus `$DMN_DATA/concat_cvTrue.npy`.

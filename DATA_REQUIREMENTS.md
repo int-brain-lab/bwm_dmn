@@ -33,7 +33,7 @@ aggregate table uses the `2024_Q2_IBL_et_al_BWM` release tag (patched in
 |---|---|---|
 | `concat/<eid>_<probe>.npy` (515) | `01_bundles.py` | per-insertion, per-trial PETHs for the 21 conditions |
 | `concat_cvFalse.npy` | `02_stacks.py` | all trials per condition, z-scored; 54,719 neurons; all-trial UMAP. Used by the k-means analyses (Figs. 2–4, S2, S4–S5) |
-| `concat_cvTrue.npy` | `02_stacks.py` | odd/even split per condition (Methods): `X_odd` (= `concat_z_train`, Rastermap fit), `X_even` (= `concat_z`, display), `X` (all trials, same neurons); one canonical Rastermap fit on odd trials (`isort`, `rm_labels`); 54,569 neurons (those with enough trials in both halves). Used by cross-validated correlations and Rastermap analyses (Figs. 4, 5, S7) |
+| `concat_cvTrue.npy` | `02_stacks.py` | odd/even split per condition (Methods): `X_odd` (= `concat_z_train`, Rastermap fit), `X_even` (= `concat_z`, display), `X` (all trials, same neurons); one canonical Rastermap fit on odd trials (`isort`, `rm_labels`); 54,569 neurons (those with enough trials in both halves). Used by cross-validated correlations and Rastermap analyses (Figs. 4, 5, S7, S8) |
 | `kmeans_concat_cvFalse_n25_nclusrm100_zsc1.npy` | `03_caches.py` | the canonical 25-cluster k-means (all trials) of Figs. 2–4 |
 | `counts/cf_Beryl_…npy`, `counts/cf_dec_…npy` | `03_caches.py` | region × cluster counts and decoding-based counts (Fig. 3f–j) |
 | `alleninfo.npy` | automatic | Allen region colours (from `iblatlas`) |
@@ -61,6 +61,10 @@ above symlinked in), and `sequence_analysis/` to `sequence_analysis/cache/` and
   repository (found automatically if not in `$DMN_DATA`). Full recomputation of the RRR model
   itself uses the authors' code and session features (see `lorenzo/manuscript_comparison_figure/README.md`);
   Fig. S6 rebuilds from its saved tables tracked in the repository.
+- `sequence_analysis/heldout_results/` (~4.7 MB): compact summary outputs of the single-trial
+  quarter-split held-out pipeline feeding Fig. 5c–i, Fig. S7a–h, and Fig. S8a–e, bundled
+  directly in the repository so Figs. 5, S7 and S8 rebuild without downloading raw single-trial
+  spikes. Full recomputation scripts from raw IBL spikes live in `sequence_analysis/heldout/`.
 - Fig. 3d,e use, by default, point-cloud images extracted from the earlier published
   figure (`fig_anatomy/source_alternate_*.jpg`); `--pointclouds data` renders them from the data.
 - Fig. S1 (anatomical hierarchy) is static. `FIGURES.md` lists the script of every other figure.

@@ -180,6 +180,8 @@ def compute_all():
         n_b_op, d_b_op = partner_null_corr(x, y, b, p, N_DRAWS, rng)
         n_c_any, d_c_any = partner_null_corr(x, y, c, None, N_DRAWS, rng)
         n_p_ob, d_p_ob = partner_null_corr(x, y, p, b, N_DRAWS, rng)
+        bp = np.array([f"{bi}|{pi}" for bi, pi in zip(b, p)])
+        n_b_sp, d_b_sp = partner_null_corr(x, y, bp, None, N_DRAWS, np.random.default_rng(2027))
 
         ci = lambda a: (float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5)))
         results[gname] = dict(
@@ -190,6 +192,8 @@ def compute_all():
             real_boots=boots,
             beryl_any=d_b_any,
             beryl_any_n=n_b_any,
+            beryl_same_probe=d_b_sp,
+            beryl_same_probe_n=n_b_sp,
             beryl_other_probe=d_b_op,
             beryl_other_probe_n=n_b_op,
             cosmos=d_c_any,
@@ -386,18 +390,18 @@ def beryl_colors(regions):
 def draw_panel_a(ax, results, letter=None, compact=False, lx=None):
     """Compact grouped-bar summary for low-firing-rate, other, and dense-tiling cells."""
     if compact:
-        cats = ["same\nneuron", "same region\n(other probe)", "same\ndivision"]
-        keys = ["real_boots", "beryl_other_probe", "cosmos"]
+        cats = ["same\nneuron", "same reg.\n(same probe)", "other reg.\n(same probe)", "same reg.\n(other probe)"]
+        keys = ["real_boots", "beryl_same_probe", "probe_other_beryl", "beryl_other_probe"]
     else:
         cats = ["same\nneuron", "same Beryl\n(any)", "same Beryl\n(other probe)", "same\nCosmos"]
         keys = ["real_boots", "beryl_any", "beryl_other_probe", "cosmos"]
     series = [
-        ("sparse", "low firing rate", COL_SPARSE),
+        ("sparse", "sparse", COL_SPARSE),
         ("other", "other", COL_OTHER),
-        ("dense", "dense tiling", COL_DENSE),
+        ("dense", "dense", COL_DENSE),
     ]
     x = np.arange(len(cats))
-    bw = 0.24 if compact else 0.25
+    bw = 0.22 if compact else 0.25
     offsets = [-bw, 0.0, bw]
 
     for (gname, lbl, col), off in zip(series, offsets):
@@ -423,22 +427,22 @@ def draw_panel_a(ax, results, letter=None, compact=False, lx=None):
         r_reg = float(results["dense"]["beryl_other_probe"].mean())
         pct_drop = round(100.0 * (1.0 - r_reg / r_self))
         ax.annotate(
-            "", xy=(1.0 + bw, r_reg + 0.065), xytext=(0.0 + bw + 0.10, r_self - 0.04),
+            "", xy=(3.0 + bw, r_reg + 0.065), xytext=(0.0 + bw + 0.08, r_self - 0.02),
             arrowprops=dict(
                 arrowstyle="-|>,head_length=0.28,head_width=0.16",
-                color=COL_DENSE, lw=0.75, connectionstyle="arc3,rad=-0.22"
+                color=COL_DENSE, lw=0.75, connectionstyle="arc3,rad=-0.24"
             ),
             zorder=5
         )
         ax.text(
-            0.72, 0.44, f"−{pct_drop}%", ha="center", va="center",
-            fontsize=5.6, fontweight="bold", color=COL_DENSE, zorder=6
+            2.15, 0.67, f"−{pct_drop}%", ha="center", va="center",
+            fontsize=5.5, fontweight="bold", color=COL_DENSE, zorder=6
         )
         ax.set_title("region barely predicts latency", fontsize=5.3, pad=3.5)
 
     ax.axhline(0.0, color="0.65", lw=0.4, zorder=1)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=4.2 if compact else 5.0, linespacing=0.95)
+    ax.set_xticklabels(cats, fontsize=3.9 if compact else 5.0, linespacing=0.95)
     ax.set_ylim(-0.02, 0.86)
     ax.yaxis.set_major_locator(FixedLocator([0.0, 0.4, 0.8]))
     ax.set_ylabel(
@@ -468,9 +472,9 @@ def draw_panel_b(fig, spec, results, letter=None):
     bins = np.linspace(-0.04, 0.84, 90)
 
     specs = [
-        ("dense", "dense tiling", COL_DENSE),
+        ("dense", "dense", COL_DENSE),
         ("other", "other", COL_OTHER),
-        ("sparse", "low firing rate", COL_SPARSE),
+        ("sparse", "sparse", COL_SPARSE),
     ]
 
     for idx_sub, (gname, tag, col_main) in enumerate(specs):

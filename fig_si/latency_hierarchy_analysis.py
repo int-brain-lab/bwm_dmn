@@ -35,6 +35,7 @@ import sparse_tornado as st  # noqa: E402
 from harris_hierarchy_vs_cosine import get_hierarchy_scores  # noqa: E402
 
 RES = HERE / "results"
+RES.mkdir(parents=True, exist_ok=True)
 R_MIN = 0.3
 NMIN = 10
 N_PERM = 10000
